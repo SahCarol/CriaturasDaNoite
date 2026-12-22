@@ -1,5 +1,5 @@
 // ============================================================
-// BATMAN: CRIATURAS DA NOITE — RPG
+// BATMAN: CRIATURAS DA NOITE — RPG (Quiz Obrigatório Corrigido)
 // ============================================================
 
 function showError(msg) {
@@ -29,7 +29,19 @@ function createDefaultGame() {
 }
 
 var game = createDefaultGame();
-var quizState = { queue: [], index: 0, next: "", timer: null, timeLeft: 20, locked: false, correct: 0 };
+
+// Estado do quiz — simplificado e sem timer aninhado
+var quizState = {
+  queue: [],
+  index: 0,
+  next: "",
+  intervalId: null,
+  timeoutId: null,
+  timeLeft: 20,
+  locked: false,
+  correct: 0
+};
+
 var voteState = { choices: [], votes: [], currentPlayer: "p1", scene: null };
 
 function getElement(id) { return document.getElementById(id); }
@@ -511,6 +523,7 @@ function showScreen(id) {
 }
 
 function startGame() {
+  clearQuizTimers();
   var n1El = getElement("inputP1");
   var n2El = getElement("inputP2");
   var n1 = (n1El && n1El.value.trim()) || "Bruce";
@@ -670,9 +683,28 @@ function applyChoice(choice, scene) {
   }
 }
 
+// ============================================================
+// QUIZ OBRIGATÓRIO — CORRIGIDO
+// ============================================================
+
+function clearQuizTimers() {
+  if (quizState.intervalId) {
+    clearInterval(quizState.intervalId);
+    quizState.intervalId = null;
+  }
+  if (quizState.timeoutId) {
+    clearTimeout(quizState.timeoutId);
+    quizState.timeoutId = null;
+  }
+}
+
 function startQuiz(setName, nextScene) {
+  clearQuizTimers();
   var set = QUIZ_SETS[setName];
-  if (!set) { renderScene(nextScene); return; }
+  if (!set || set.length === 0) {
+    renderScene(nextScene);
+    return;
+  }
 
   var batmanQs = set.filter(function (q) { return q.type === "batman"; });
   var pontuacaoQs = set.filter(function (q) { return q.type === "pontuacao"; });
@@ -681,19 +713,35 @@ function startQuiz(setName, nextScene) {
   batmanQs.forEach(function (q) { queue.push({ q: q, player: "p1" }); });
   pontuacaoQs.forEach(function (q) { queue.push({ q: q, player: "p2" }); });
 
+  if (queue.length === 0) {
+    renderScene(nextScene);
+    return;
+  }
+
   quizState.queue = queue;
   quizState.index = 0;
   quizState.next = nextScene;
   quizState.correct = 0;
+  quizState.locked = false;
 
   showScreen("quiz-screen");
   renderQuizQuestion();
 }
 
 function renderQuizQuestion() {
-  if (quizState.index >= quizState.queue.length) return finishQuiz();
+  clearQuizTimers();
+
+  if (quizState.index >= quizState.queue.length) {
+    finishQuiz();
+    return;
+  }
 
   var item = quizState.queue[quizState.index];
+  if (!item || !item.q) {
+    finishQuiz();
+    return;
+  }
+
   var q = item.q;
   var playerId = item.player;
   var player = game[playerId];
@@ -719,16 +767,18 @@ function renderQuizQuestion() {
     var btn = document.createElement("button");
     btn.className = "quiz-opt";
     btn.textContent = opt;
-    btn.addEventListener("click", function () { handleQuizAnswer(btn, opt, q, playerId); });
+    btn.addEventListener("click", function () {
+      if (quizState.locked) return;
+      handleQuizAnswer(btn, opt, q, playerId);
+    });
     opts.appendChild(btn);
   });
 
-  clearInterval(quizState.timer);
-  quizState.timer = setInterval(function () {
+  quizState.intervalId = setInterval(function () {
     quizState.timeLeft--;
     setText("quiz-timer", quizState.timeLeft);
     if (quizState.timeLeft <= 0) {
-      clearInterval(quizState.timer);
+      clearQuizTimers();
       handleQuizTimeout(q, playerId);
     }
   }, 1000);
@@ -737,11 +787,20 @@ function renderQuizQuestion() {
 function handleQuizAnswer(btn, choice, q, playerId) {
   if (quizState.locked) return;
   quizState.locked = true;
-  clearInterval(quizState.timer);
+  clearQuizTimers();
 
   var player = game[playerId];
   var isCorrect = choice === q.answer;
   var fb = getElement("quiz-feedback");
+
+  // Desabilita todos os botões para não clicar 2x
+  var opts = getElement("quiz-options");
+  if (opts) {
+    Array.prototype.forEach.call(opts.children, function (b) {
+      b.disabled = true;
+      if (b.textContent === q.answer) b.classList.add("correct");
+    });
+  }
 
   if (isCorrect) {
     game.score += 15;
@@ -753,23 +812,17 @@ function handleQuizAnswer(btn, choice, q, playerId) {
   } else {
     game.lives--;
     btn.classList.add("wrong");
-    var opts = getElement("quiz-options");
-    if (opts) {
-      Array.prototype.forEach.call(opts.children, function (b) {
-        if (b.textContent === q.answer) b.classList.add("correct");
-      });
-    }
     if (fb) { fb.textContent = "❌ Errado! A resposta era \"" + q.answer + "\""; fb.className = "quiz-feedback err"; }
   }
 
   updateCharacterUI();
 
   if (game.lives <= 0) {
-    setTimeout(function () { endGame("lose"); }, 1200);
+    quizState.timeoutId = setTimeout(function () { endGame("lose"); }, 1200);
     return;
   }
 
-  setTimeout(function () {
+  quizState.timeoutId = setTimeout(function () {
     quizState.index++;
     renderQuizQuestion();
   }, 1400);
@@ -778,12 +831,14 @@ function handleQuizAnswer(btn, choice, q, playerId) {
 function handleQuizTimeout(q, playerId) {
   if (quizState.locked) return;
   quizState.locked = true;
+  clearQuizTimers();
   game.lives--;
   updateCharacterUI();
 
   var opts = getElement("quiz-options");
   if (opts) {
     Array.prototype.forEach.call(opts.children, function (b) {
+      b.disabled = true;
       if (b.textContent === q.answer) b.classList.add("correct");
     });
   }
@@ -792,30 +847,34 @@ function handleQuizTimeout(q, playerId) {
   if (fb) { fb.textContent = "⏰ Tempo esgotado! A resposta era \"" + q.answer + "\""; fb.className = "quiz-feedback err"; }
 
   if (game.lives <= 0) {
-    setTimeout(function () { endGame("lose"); }, 1200);
+    quizState.timeoutId = setTimeout(function () { endGame("lose"); }, 1200);
     return;
   }
 
-  setTimeout(function () {
+  quizState.timeoutId = setTimeout(function () {
     quizState.index++;
     renderQuizQuestion();
   }, 1400);
 }
 
 function finishQuiz() {
-  clearInterval(quizState.timer);
+  clearQuizTimers();
+  quizState.locked = false;
   addLog("Quiz concluído: " + quizState.correct + " acerto(s).");
   game.score += quizState.correct * 5;
   updateCharacterUI();
 
   var next = quizState.next;
   quizState.next = "";
-  if (next) renderScene(next);
-  else showError("quizState.next vazio");
+  if (next) {
+    renderScene(next);
+  } else {
+    showError("quizState.next vazio");
+  }
 }
 
 function endGame(type) {
-  clearInterval(quizState.timer);
+  clearQuizTimers();
   showScreen("end-screen");
 
   setText("final-score", String(game.score));
