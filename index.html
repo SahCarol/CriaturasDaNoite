@@ -4,313 +4,121 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Batman: Criaturas da Noite — RPG</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', sans-serif; background: #0a0a12; color: #e8e8f0; padding: 1rem; }
-    .container { max-width: 800px; margin: 0 auto; background: #12122a; border: 1px solid #ffd700; border-radius: 16px; padding: 1.25rem; }
-    h1 { color: #ffd700; text-align: center; margin-bottom: 0.5rem; }
-    h2 { color: #ffd700; font-size: 1.2rem; margin-bottom: 0.75rem; }
-    p { line-height: 1.6; margin-bottom: 0.6rem; }
-    .hud { display: flex; justify-content: space-between; background: #1a1a3a; padding: 0.5rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem; }
-    .screen { display: none; }
-    .screen.active { display: block; }
-    button { display: block; width: 100%; text-align: left; padding: 0.8rem; margin-bottom: 0.5rem; background: #1e1e3e; color: #e8e8f0; border: 2px solid #ffd700; border-radius: 10px; cursor: pointer; font-size: 0.95rem; }
-    button:hover { background: #2e2e5e; }
-    .btn-green { background: #16a34a; border-color: #22c55e; text-align: center; font-weight: bold; }
-    .btn-red { background: #dc2626; border-color: #ef4444; text-align: center; font-weight: bold; }
-    .btn-yellow { background: #ca8a04; border-color: #eab308; text-align: center; font-weight: bold; }
-    .log { background: #0a0a1a; padding: 0.5rem; border-radius: 8px; margin-top: 1rem; font-size: 0.75rem; max-height: 80px; overflow-y: auto; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <h1>🦇 BATMAN: CRIATURAS DA NOITE</h1>
-    <div class="hud">
-      <span>📍 <b id="step">Passo 1</b></span>
-      <span>🏆 <b id="score">0</b></span>
-      <span>❤️ <b id="lives">3</b></span>
-    </div>
+  <div class="gotham-bg"></div>
 
-    <div id="start-screen" class="screen active">
-      <p>Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> em Gotham City para desvendar os Nightwalkers.</p>
-      <p>⚠️ Nada é salvo. Se travar, recarregue a página.</p>
-      <button class="btn-green" onclick="startGame()">▶ COMEÇAR</button>
-    </div>
+  <main class="game-container">
+    <header class="top-bar">
+      <div class="logo">🦇 CRIATURAS DA NOITE</div>
+      <div class="top-stats">
+        <span id="chapterTag">Prólogo</span>
+        <span id="playerTag">✦ Decisão conjunta</span>
+      </div>
+    </header>
 
-    <div id="story-screen" class="screen">
-      <h2 id="scene-title"></h2>
-      <div id="scene-text"></div>
-      <div id="scene-choices"></div>
-    </div>
+    <section class="characters-hud">
+      <div class="char-card" id="cardP1">
+        <div class="char-header">
+          <span class="char-name" id="p1Name">Bruce</span>
+          <span class="char-house" id="p1House">Wayne</span>
+        </div>
+        <div class="bar-row"><span>HP</span><div class="bar"><div id="p1Hp" class="fill hp" style="width:100%"></div></div><span id="p1HpText">100/100</span></div>
+        <div class="bar-row"><span>Foco</span><div class="bar"><div id="p1Mana" class="fill mana" style="width:100%"></div></div><span id="p1ManaText">100/100</span></div>
+        <div class="bar-row"><span>XP</span><div class="bar"><div id="p1Xp" class="fill xp" style="width:0%"></div></div><span id="p1XpText">0</span></div>
+        <div class="attrs">
+          <span>🦇 Coragem <b id="p1Bravery">0</b></span>
+          <span>🧠 Intel. <b id="p1Intelligence">0</b></span>
+          <span>💚 Empatia <b id="p1Empathy">0</b></span>
+        </div>
+      </div>
 
-    <div id="quiz-screen" class="screen">
-      <h2 id="quiz-title">Quiz</h2>
-      <p id="quiz-question"></p>
-      <div id="quiz-options"></div>
-      <div id="quiz-feedback"></div>
-      <button id="quiz-next-btn" class="btn-yellow" style="display:none" onclick="nextQuizQuestion()">▶ PRÓXIMA</button>
-    </div>
+      <div class="char-card" id="cardP2">
+        <div class="char-header">
+          <span class="char-name" id="p2Name">Selina</span>
+          <span class="char-house" id="p2House">Kyle</span>
+        </div>
+        <div class="bar-row"><span>HP</span><div class="bar"><div id="p2Hp" class="fill hp" style="width:100%"></div></div><span id="p2HpText">100/100</span></div>
+        <div class="bar-row"><span>Foco</span><div class="bar"><div id="p2Mana" class="fill mana" style="width:100%"></div></div><span id="p2ManaText">100/100</span></div>
+        <div class="bar-row"><span>XP</span><div class="bar"><div id="p2Xp" class="fill xp" style="width:0%"></div></div><span id="p2XpText">0</span></div>
+        <div class="attrs">
+          <span>🦇 Coragem <b id="p2Bravery">0</b></span>
+          <span>🧠 Intel. <b id="p2Intelligence">0</b></span>
+          <span>💚 Empatia <b id="p2Empathy">0</b></span>
+        </div>
+      </div>
+    </section>
 
-    <div id="end-screen" class="screen">
+    <section class="relationship-bar">
+      <span>🤝 Amizade <b id="friendship">0</b></span>
+      <span>🛡️ Confiança <b id="trust">0</b></span>
+      <span>⚔️ Rivalidade <b id="rivalry">0</b></span>
+      <span>💞 Afinidade <b id="affinity">0</b></span>
+      <span>🏆 Pontos <b id="score">0</b></span>
+    </section>
+
+    <section id="start-screen" class="screen active">
+      <div class="bat-symbol"></div>
+      <h1>BATMAN</h1>
+      <h2>CRIATURAS DA NOITE</h2>
+      <p class="intro">
+        Gotham City. Você controla <strong>Bruce Wayne</strong> e <strong>Selina Kyle</strong>
+        para desvendar os <strong>Nightwalkers</strong> — uma gangue que mata os ricos de Gotham.
+      </p>
+      <p class="intro-small">
+        🎮 RPG de estudos com quizzes obrigatórios. Bruce responde perguntas de Batman,
+        Selina responde perguntas de Pontuação. <strong>Nada é salvo.</strong>
+      </p>
+      <div class="name-inputs">
+        <label>Jogador 1: <input id="inputP1" value="Bruce" maxlength="12"></label>
+        <label>Jogador 2: <input id="inputP2" value="Selina" maxlength="12"></label>
+      </div>
+      <button id="start-btn" class="btn-primary">▶ COMEÇAR A HISTÓRIA</button>
+    </section>
+
+    <section id="story-screen" class="screen">
+      <div class="scene-art" id="scene-art"></div>
+      <div id="scene" class="scene-content"></div>
+      <div id="choices" class="choices"></div>
+    </section>
+
+    <section id="quiz-screen" class="screen">
+      <div class="quiz-header">
+        <span class="quiz-badge">🧠 QUIZ OBRIGATÓRIO</span>
+      </div>
+      <div class="quiz-player" id="quiz-player">Vez de Bruce</div>
+      <div class="quiz-progress" id="quiz-progress">Pergunta 1 de 3</div>
+      <p id="quiz-question" class="quiz-question"></p>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+      <div id="quiz-next-area"></div>
+    </section>
+
+    <section id="end-screen" class="screen">
+      <div class="bat-symbol small"></div>
       <h2 id="end-title">FIM</h2>
       <p id="end-text"></p>
-      <button class="btn-green" onclick="location.reload()">🔄 JOGAR NOVAMENTE</button>
-    </div>
+      <div class="end-stats">
+        <p>🏆 Pontuação: <strong id="final-score">0</strong></p>
+        <p>🦇 Capítulos: <strong id="final-chapters">0</strong></p>
+        <p>🧠 Acertos no quiz: <strong id="final-quiz">0</strong></p>
+        <p>❤️ Vidas: <strong id="final-lives">0</strong></p>
+      </div>
+      <button id="restart-btn" class="btn-primary">🔄 JOGAR NOVAMENTE</button>
+    </section>
 
-    <div class="log" id="log"></div>
-  </div>
+    <section class="log-panel">
+      <h3>📜 Registro</h3>
+      <div id="log" class="log"></div>
+    </section>
 
-  <script>
-    // ============================================================
-    // ESTADO
-    // ============================================================
-    var game = {
-      step: 1,
-      score: 0,
-      lives: 3,
-      sceneIndex: 0,
-      quizIndex: 0,
-      quizCorrect: 0,
-      quizActive: false,
-      log: []
-    };
+    <section id="debug-panel" class="debug-panel">
+      <strong>⚠️ ERRO:</strong>
+      <div id="debug-text"></div>
+    </section>
+  </main>
 
-    // ============================================================
-    // HISTÓRIA LINEAR (sem quizzes no meio)
-    // ============================================================
-    var STORY = [
-      {
-        title: "Prólogo — A Fuga",
-        text: "Gotham City. Noite. A mansão de sir Grant está silenciosa — exceto pelo sangue no chão.\n\nUma garota de cara de boneca acaba de matar o milionário e pinta o símbolo dos Nightwalkers na parede.\n\nBruce Wayne e Selina Kyle testemunham tudo de longe.",
-        choices: [
-          { text: "🦇 Bruce: Seguir a garota pelos telhados", next: 1 },
-          { text: "🔍 Selina: Investigar a cena do crime", next: 2 }
-        ]
-      },
-      {
-        title: "Telhados de Gotham",
-        text: "Bruce corre pelos telhados. A garota salta para um beco escuro.\n\nDescer agora pode ser uma armadilha.",
-        choices: [
-          { text: "🦇 Saltar no beco e confrontar", next: 3 },
-          { text: "👁️ Observar de cima", next: 4 }
-        ]
-      },
-      {
-        title: "A Cena do Crime",
-        text: "Selina desce até a mansão. No bolso do corpo, um cartão: \"Gotham precisa de ___\". Um código de pontuação.",
-        choices: [
-          { text: "📸 Fotografar tudo", next: 5 },
-          { text: "🔎 Procurar mais pistas", next: 5 }
-        ]
-      },
-      {
-        title: "Confronto no Beco",
-        text: "Bruce salta no beco. A garota ergue uma faca. \"Você não devia estar aqui, garoto rico.\"",
-        choices: [
-          { text: "🥊 Lutar corpo a corpo", next: 6 },
-          { text: "💬 Tentar convencê-la", next: 6 }
-        ]
-      },
-      {
-        title: "Observando de Cima",
-        text: "Bruce vê o rosto da garota: jovem, talvez da mesma idade. Ela desaparece na escuridão.",
-        choices: [
-          { text: "📝 Voltar e desenhar o rosto", next: 6 }
-        ]
-      },
-      {
-        title: "Fuga pelo Porão",
-        text: "Vocês encontram a janela reprogramada. Um policial vê o movimento: \"Mãos ao alto!\"",
-        choices: [
-          { text: "🏃 Correr para o beco", next: 6 },
-          { text: "🙌 Se render e explicar", next: 6 }
-        ]
-      },
-      {
-        title: "Mansão Wayne — Aniversário",
-        text: "É o aniversário de 18 anos de Bruce. Alfred ajusta o colarinho: \"O senhor é mesmo filho de Martha.\"\n\nA festa beneficente no Bellingham Hall vai começar.",
-        choices: [
-          { text: "🚗 Dirigir o Aston Martin até a festa", next: 7 }
-        ]
-      },
-      {
-        title: "A Festa Beneficente",
-        text: "O Bellingham Hall está lotado. De repente, um símbolo vermelho brilha no céu: os Nightwalkers estão aqui.",
-        choices: [
-          { text: "🦇 Bruce: Sair discretamente e investigar", next: 8 },
-          { text: "🔍 Selina: Analisar o símbolo no céu", next: 8 }
-        ]
-      },
-      {
-        title: "Batcaverna",
-        text: "Bruce e Selina descem à Batcaverna. O supercomputador analisa os dados.\n\n\"O símbolo é um código de pontuação\", diz Bruce. \"Os Nightwalkers estão deixando mensagens.\"",
-        choices: [
-          { text: "🦇 Investigar a WayneTech", next: 9 }
-        ]
-      },
-      {
-        title: "A Armadilha",
-        text: "Numa fábrica abandonada, dezenas de Nightwalkers. O líder tira a máscara: alguém da WayneTech.",
-        choices: [
-          { text: "🦇 Lutar contra todos", next: 10 },
-          { text: "💬 Tentar negociar", next: 10 }
-        ]
-      },
-      {
-        title: "Batalha Final",
-        text: "Bruce persegue o líder até o telhado. \"Gotham é de todos\", Bruce responde. E salta.\n\nVocês derrotam os Nightwalkers e salvam Gotham... por enquanto.",
-        choices: [
-          { text: "🏆 IR PARA O QUIZ FINAL", next: "quiz" }
-        ]
-      }
-    ];
-
-    // ============================================================
-    // QUIZ FINAL (1 Batman + 2 Pontuação, individual)
-    // ============================================================
-    var QUIZ = [
-      { player: "Bruce", type: "🦇 Batman", q: "Qual é o nome verdadeiro do Batman?", options: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], answer: "Bruce Wayne" },
-      { player: "Selina", type: "✍️ Pontuação", q: "Qual sinal completa: 'Você vai à escola hoje ___'", options: [".", "?", "!", ","], answer: "?" },
-      { player: "Selina", type: "✍️ Pontuação", q: "Qual sinal completa: 'Que dia lindo ___'", options: ["?", "!", ",", ":"], answer: "!" },
-      { player: "Bruce", type: "🦇 Batman", q: "Qual é o nome da gangue do livro?", options: ["Nightwalkers", "Jokers", "Penguins", "Riddlers"], answer: "Nightwalkers" },
-      { player: "Selina", type: "✍️ Pontuação", q: "Qual sinal indica pergunta?", options: ["?", "!", ".", ","], answer: "?" },
-      { player: "Selina", type: "✍️ Pontuação", q: "Qual sinal introduz uma explicação?", options: [":", ";", ",", "?"], answer: ":" }
-    ];
-
-    // ============================================================
-    // FUNÇÕES
-    // ============================================================
-    function show(id) {
-      document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
-      document.getElementById(id).classList.add("active");
-    }
-
-    function updateHUD() {
-      document.getElementById("step").textContent = "Passo " + game.step;
-      document.getElementById("score").textContent = game.score;
-      document.getElementById("lives").textContent = game.lives;
-    }
-
-    function addLog(t) {
-      game.log.push(t);
-      var log = document.getElementById("log");
-      log.innerHTML = "";
-      game.log.forEach(function (line) {
-        var p = document.createElement("p");
-        p.textContent = line;
-        log.appendChild(p);
-      });
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function startGame() {
-      game = { step: 1, score: 0, lives: 3, sceneIndex: 0, quizIndex: 0, quizCorrect: 0, quizActive: false, log: [] };
-      updateHUD();
-      addLog("Jogo iniciado.");
-      show("story-screen");
-      renderScene();
-    }
-
-    function renderScene() {
-      var sc = STORY[game.sceneIndex];
-      if (!sc) return endGame();
-
-      document.getElementById("scene-title").textContent = sc.title;
-      document.getElementById("scene-text").innerHTML = sc.text.split("\n\n").map(function (p) { return "<p>" + p + "</p>"; }).join("");
-
-      var box = document.getElementById("scene-choices");
-      box.innerHTML = "";
-
-      sc.choices.forEach(function (ch) {
-        var btn = document.createElement("button");
-        btn.textContent = ch.text;
-        btn.onclick = function () {
-          game.step++;
-          updateHUD();
-          addLog("Escolha: " + ch.text);
-          if (ch.next === "quiz") {
-            startQuiz();
-          } else {
-            game.sceneIndex = ch.next;
-            renderScene();
-          }
-        };
-        box.appendChild(btn);
-      });
-    }
-
-    // ============================================================
-    // QUIZ MANUAL
-    // ============================================================
-    function startQuiz() {
-      game.quizIndex = 0;
-      game.quizCorrect = 0;
-      game.quizActive = true;
-      show("quiz-screen");
-      renderQuiz();
-    }
-
-    function renderQuiz() {
-      if (game.quizIndex >= QUIZ.length) return endGame();
-
-      var item = QUIZ[game.quizIndex];
-      document.getElementById("quiz-title").textContent = "🎮 Vez de " + item.player + " — " + item.type;
-      document.getElementById("quiz-question").textContent = item.q;
-      document.getElementById("quiz-feedback").textContent = "";
-      document.getElementById("quiz-next-btn").style.display = "none";
-
-      var box = document.getElementById("quiz-options");
-      box.innerHTML = "";
-
-      var shuffled = item.options.slice().sort(function () { return Math.random() - 0.5; });
-      shuffled.forEach(function (opt) {
-        var btn = document.createElement("button");
-        btn.textContent = opt;
-        btn.onclick = function () { answerQuiz(btn, opt, item); };
-        box.appendChild(btn);
-      });
-    }
-
-    function answerQuiz(btn, choice, item) {
-      var box = document.getElementById("quiz-options");
-      Array.prototype.forEach.call(box.children, function (b) {
-        b.disabled = true;
-        if (b.textContent === item.answer) b.style.background = "#16a34a";
-      });
-
-      var fb = document.getElementById("quiz-feedback");
-      if (choice === item.answer) {
-        game.score += 15;
-        game.quizCorrect++;
-        fb.textContent = "✅ Correto! +15 pontos";
-        fb.style.color = "#4ade80";
-      } else {
-        game.lives--;
-        btn.style.background = "#dc2626";
-        fb.textContent = "❌ Errado! Resposta: " + item.answer;
-        fb.style.color = "#f87171";
-      }
-
-      updateHUD();
-      if (game.lives <= 0) return endGame();
-
-      document.getElementById("quiz-next-btn").style.display = "block";
-    }
-
-    function nextQuizQuestion() {
-      game.quizIndex++;
-      renderQuiz();
-    }
-
-    function endGame() {
-      show("end-screen");
-      document.getElementById("end-title").textContent = game.lives > 0 ? "🦇 VITÓRIA EM GOTHAM" : "💀 GOTHAM PERDIDA";
-      document.getElementById("end-text").textContent =
-        "Pontuação: " + game.score + " | Acertos no quiz: " + game.quizCorrect + " | Vidas: " + Math.max(0, game.lives);
-    }
-
-    // Inicializa HUD
-    updateHUD();
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
