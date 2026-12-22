@@ -85,6 +85,12 @@ body {
   border: 1px solid rgba(255, 215, 0, 0.18);
   border-radius: 14px;
   padding: 0.75rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.char-card.active-turn {
+  border-color: #ffd700;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.35);
 }
 
 .char-header {
@@ -317,6 +323,7 @@ body {
   transform: translateX(6px);
 }
 
+/* QUIZ */
 .quiz-header {
   display: flex;
   justify-content: space-between;
@@ -333,6 +340,18 @@ body {
   letter-spacing: 1px;
 }
 .quiz-timer { font-weight: 700; color: #ffd700; font-size: 0.9rem; }
+
+.quiz-player {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-align: center;
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.5px;
+}
 
 .quiz-progress {
   font-size: 0.75rem;
@@ -405,6 +424,114 @@ body {
   border-left: 3px solid #ef4444;
 }
 
+/* HANDOFF */
+#handoff-screen { text-align: center; }
+.handoff-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+#handoff-title {
+  font-size: 1.5rem;
+  color: #ffd700;
+  margin-bottom: 0.5rem;
+}
+#handoff-text {
+  font-size: 1rem;
+  color: #d0d0e0;
+  margin-bottom: 1.5rem;
+}
+
+/* VOTAÇÃO */
+.vote-header, .tie-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+.vote-badge {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+.tie-badge {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+
+#vote-title, #tie-title {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ffd700;
+  margin-bottom: 0.5rem;
+}
+#vote-text, #tie-text {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #c0c0d0;
+  margin-bottom: 1.25rem;
+}
+
+.vote-options, .tie-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vote-btn, .tie-btn {
+  padding: 0.85rem 1.1rem;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 215, 0, 0.06);
+  color: #e8e8f0;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.5;
+}
+.vote-btn:hover, .tie-btn:hover {
+  background: rgba(255, 215, 0, 0.15);
+  border-color: #ffd700;
+  transform: translateX(6px);
+}
+.vote-btn.selected {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: #60a5fa;
+}
+.tie-btn:hover {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: #fbbf24;
+}
+
+.vote-feedback {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  min-height: 20px;
+}
+.vote-feedback.ok {
+  background: rgba(22, 163, 74, 0.2);
+  color: #4ade80;
+}
+.vote-feedback.err {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+/* END */
 #end-screen { text-align: center; }
 #end-title { font-size: 1.6rem; color: #ffd700; margin-bottom: 0.6rem; letter-spacing: 2px; }
 #end-text { font-size: 0.95rem; line-height: 1.7; color: #d0d0e0; margin-bottom: 1.25rem; }
