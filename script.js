@@ -1,18 +1,7 @@
 // ============================================================
-// BATMAN: CRIATURAS DA NOITE — RPG (Quiz Obrigatório Corrigido)
+// BATMAN: CRIATURAS DA NOITE — RPG
+// Versão sem timers (sem travar no quiz)
 // ============================================================
-
-function showError(msg) {
-  var panel = document.getElementById("debug-panel");
-  var text = document.getElementById("debug-text");
-  if (panel) panel.style.display = "block";
-  if (text) text.textContent = msg;
-  console.error("[BATMAN RPG]", msg);
-}
-
-window.onerror = function (msg, url, line) {
-  showError(msg + " (linha " + line + ")");
-};
 
 function createDefaultGame() {
   return {
@@ -21,28 +10,23 @@ function createDefaultGame() {
     lives: 3,
     quizCorrect: 0,
     chaptersDone: 0,
-    p1: { name: "Bruce", house: "Wayne", hp: 100, maxHp: 100, mana: 100, maxMana: 100, xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0 },
-    p2: { name: "Selina", house: "Kyle", hp: 100, maxHp: 100, mana: 100, maxMana: 100, xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0 },
+    p1: {
+      name: "Bruce", house: "Wayne",
+      hp: 100, maxHp: 100, mana: 100, maxMana: 100,
+      xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0
+    },
+    p2: {
+      name: "Selina", house: "Kyle",
+      hp: 100, maxHp: 100, mana: 100, maxMana: 100,
+      xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0
+    },
     relationship: { friendship: 0, trust: 0, rivalry: 0, affinity: 0 },
     log: []
   };
 }
 
 var game = createDefaultGame();
-
-// Estado do quiz — simplificado e sem timer aninhado
-var quizState = {
-  queue: [],
-  index: 0,
-  next: "",
-  intervalId: null,
-  timeoutId: null,
-  timeLeft: 20,
-  locked: false,
-  correct: 0
-};
-
-var voteState = { choices: [], votes: [], currentPlayer: "p1", scene: null };
+var quizState = { queue: [], index: 0, next: "", correct: 0 };
 
 function getElement(id) { return document.getElementById(id); }
 function setText(id, text) { var el = getElement(id); if (el) el.textContent = text; }
@@ -117,24 +101,13 @@ function updateCharacterUI() {
   setText("rivalry", String(game.relationship.rivalry));
   setText("affinity", String(game.relationship.affinity));
   setText("score", String(game.score));
-  updateTurnIndicator();
-  updateActiveCard();
-}
 
-function updateTurnIndicator() {
-  var tag = getElement("playerTag"); if (!tag) return;
-  if (game.turnMode === "p1") tag.textContent = "✦ Vez de " + game.p1.name;
-  else if (game.turnMode === "p2") tag.textContent = "✦ Vez de " + game.p2.name;
-  else tag.textContent = "✦ Decisão conjunta";
-}
-
-function updateActiveCard() {
-  var c1 = getElement("cardP1"), c2 = getElement("cardP2");
-  if (!c1 || !c2) return;
-  c1.classList.remove("active-turn");
-  c2.classList.remove("active-turn");
-  if (game.turnMode === "p1") c1.classList.add("active-turn");
-  else if (game.turnMode === "p2") c2.classList.add("active-turn");
+  var tag = getElement("playerTag");
+  if (tag) {
+    if (game.turnMode === "p1") tag.textContent = "✦ Vez de " + game.p1.name;
+    else if (game.turnMode === "p2") tag.textContent = "✦ Vez de " + game.p2.name;
+    else tag.textContent = "✦ Decisão conjunta";
+  }
 }
 
 function gainXp(character, amount) {
@@ -523,7 +496,6 @@ function showScreen(id) {
 }
 
 function startGame() {
-  clearQuizTimers();
   var n1El = getElement("inputP1");
   var n2El = getElement("inputP2");
   var n1 = (n1El && n1El.value.trim()) || "Bruce";
@@ -540,7 +512,7 @@ function startGame() {
 
 function renderScene(sceneId) {
   var scene = SCENES[sceneId];
-  if (!scene) { showError("Cena não encontrada: " + sceneId); return; }
+  if (!scene) return;
   if (scene.isEnding) return endGame(scene.endingType);
 
   setText("chapterTag", scene.chapter || "História");
@@ -558,11 +530,15 @@ function renderScene(sceneId) {
     btn.className = "choice-btn";
     btn.textContent = replaceNames(choice.text);
     btn.addEventListener("click", function () {
-      if (choice.mode === "both" && scene.choices.length > 1) {
-        startVoting(scene, choice);
-      } else {
-        applyChoice(choice, scene);
+      // Escolha conjunta: se houver mais de uma opção conjunta, entra votação; senão aplica direto
+      if (choice.mode === "both") {
+        var conjuntas = scene.choices.filter(function (c) { return c.mode === "both"; });
+        if (conjuntas.length > 1) {
+          startVoting(scene, choice);
+          return;
+        }
       }
+      applyChoice(choice, scene);
     });
     choicesEl.appendChild(btn);
   });
@@ -570,89 +546,65 @@ function renderScene(sceneId) {
   updateCharacterUI();
 }
 
+// Votação simples (sem travar)
 function startVoting(scene, firstChoice) {
-  voteState.choices = scene.choices.filter(function (c) { return c.mode === "both"; });
-  if (voteState.choices.length <= 1) return applyChoice(firstChoice, scene);
-
-  voteState.choices = voteState.choices.slice().sort(function () { return Math.random() - 0.5; });
-  voteState.votes = [];
-  voteState.currentPlayer = "p1";
-  voteState.scene = scene;
-
+  var votos = { p1: null, p2: null };
   showScreen("vote-screen");
+
+  function renderVote() {
+    var atual = votos.p1 === null ? "p1" : "p2";
+    setText("vote-title", "Decisão conjunta — " + game[atual].name + " vota");
+    setText("vote-text", "Escolha uma opção. Depois será a vez de " +
+      game[atual === "p1" ? "p2" : "p1"].name + ".");
+
+    var opts = getElement("vote-options");
+    if (!opts) return;
+    opts.innerHTML = "";
+
+    scene.choices.forEach(function (choice, idx) {
+      var btn = document.createElement("button");
+      btn.className = "vote-btn";
+      btn.textContent = replaceNames(choice.text);
+      btn.addEventListener("click", function () {
+        votos[atual] = idx;
+        if (atual === "p1") {
+          renderVote();
+        } else {
+          if (votos.p1 === votos.p2) {
+            applyChoice(scene.choices[votos.p1], scene);
+          } else {
+            // empate simples: escolhe entre os dois votados
+            startTieSimple(scene, votos);
+          }
+        }
+      });
+      opts.appendChild(btn);
+    });
+  }
+
   renderVote();
 }
 
-function renderVote() {
-  setText("vote-title", "Decisão conjunta — " + game[voteState.currentPlayer].name + " vota");
-  setText("vote-text", "Escolha uma opção. Depois será a vez de " +
-    game[voteState.currentPlayer === "p1" ? "p2" : "p1"].name + ".");
-
-  var optsEl = getElement("vote-options");
-  if (!optsEl) return;
-  optsEl.innerHTML = "";
-
-  voteState.choices.forEach(function (choice, idx) {
-    var btn = document.createElement("button");
-    btn.className = "vote-btn";
-    btn.textContent = replaceNames(choice.text);
-    btn.addEventListener("click", function () {
-      voteState.votes.push({ player: voteState.currentPlayer, choiceIndex: idx });
-      if (voteState.currentPlayer === "p1") {
-        voteState.currentPlayer = "p2";
-        renderVote();
-      } else {
-        resolveVotes();
-      }
-    });
-    optsEl.appendChild(btn);
-  });
-}
-
-function resolveVotes() {
-  var v1 = voteState.votes.find(function (v) { return v.player === "p1"; });
-  var v2 = voteState.votes.find(function (v) { return v.player === "p2"; });
-
-  if (v1 && v2 && v1.choiceIndex === v2.choiceIndex) {
-    var chosen = voteState.choices[v1.choiceIndex];
-    addLog("Votação conjunta: unânime — " + replaceNames(chosen.text));
-    applyChoice(chosen, voteState.scene);
-  } else {
-    addLog("Votação conjunta: empate! Entrando no desempate.");
-    startTieBreak();
-  }
-}
-
-function startTieBreak() {
+function startTieSimple(scene, votos) {
   showScreen("tie-screen");
   setText("tie-title", "⚖️ Empate!");
-  setText("tie-text", "Vocês votaram em opções diferentes. Para desempatar, escolham juntos:");
+  setText("tie-text", "Escolham uma das opções votadas:");
 
-  var optsEl = getElement("tie-options");
-  if (!optsEl) return;
-  optsEl.innerHTML = "";
+  var opts = getElement("tie-options");
+  if (!opts) return;
+  opts.innerHTML = "";
 
-  voteState.votes.forEach(function (vote) {
-    var choice = voteState.choices[vote.choiceIndex];
+  var escolhas = [scene.choices[votos.p1], scene.choices[votos.p2]];
+
+  escolhas.forEach(function (choice) {
     var btn = document.createElement("button");
     btn.className = "tie-btn";
-    btn.textContent = "🗳️ " + replaceNames(choice.text) + " (voto de " + game[vote.player].name + ")";
+    btn.textContent = "🗳️ " + replaceNames(choice.text);
     btn.addEventListener("click", function () {
-      addLog("Desempate manual: " + replaceNames(choice.text));
-      applyChoice(choice, voteState.scene);
+      applyChoice(choice, scene);
     });
-    optsEl.appendChild(btn);
+    opts.appendChild(btn);
   });
-
-  var randomBtn = document.createElement("button");
-  randomBtn.className = "tie-btn";
-  randomBtn.textContent = "🎲 Deixar o destino decidir (aleatório)";
-  randomBtn.addEventListener("click", function () {
-    var pick = voteState.choices[Math.floor(Math.random() * voteState.choices.length)];
-    addLog("Desempate aleatório: " + replaceNames(pick.text));
-    applyChoice(pick, voteState.scene);
-  });
-  optsEl.appendChild(randomBtn);
 }
 
 function applyChoice(choice, scene) {
@@ -684,78 +636,45 @@ function applyChoice(choice, scene) {
 }
 
 // ============================================================
-// QUIZ OBRIGATÓRIO — CORRIGIDO
+// QUIZ SEM TIMER — não trava
 // ============================================================
 
-function clearQuizTimers() {
-  if (quizState.intervalId) {
-    clearInterval(quizState.intervalId);
-    quizState.intervalId = null;
-  }
-  if (quizState.timeoutId) {
-    clearTimeout(quizState.timeoutId);
-    quizState.timeoutId = null;
-  }
-}
-
 function startQuiz(setName, nextScene) {
-  clearQuizTimers();
   var set = QUIZ_SETS[setName];
-  if (!set || set.length === 0) {
-    renderScene(nextScene);
-    return;
-  }
-
-  var batmanQs = set.filter(function (q) { return q.type === "batman"; });
-  var pontuacaoQs = set.filter(function (q) { return q.type === "pontuacao"; });
+  if (!set) { renderScene(nextScene); return; }
 
   var queue = [];
-  batmanQs.forEach(function (q) { queue.push({ q: q, player: "p1" }); });
-  pontuacaoQs.forEach(function (q) { queue.push({ q: q, player: "p2" }); });
-
-  if (queue.length === 0) {
-    renderScene(nextScene);
-    return;
-  }
+  set.forEach(function (q) {
+    queue.push({ q: q, player: q.type === "batman" ? "p1" : "p2" });
+  });
 
   quizState.queue = queue;
   quizState.index = 0;
   quizState.next = nextScene;
   quizState.correct = 0;
-  quizState.locked = false;
 
   showScreen("quiz-screen");
   renderQuizQuestion();
 }
 
 function renderQuizQuestion() {
-  clearQuizTimers();
-
   if (quizState.index >= quizState.queue.length) {
     finishQuiz();
     return;
   }
 
   var item = quizState.queue[quizState.index];
-  if (!item || !item.q) {
-    finishQuiz();
-    return;
-  }
-
   var q = item.q;
   var playerId = item.player;
   var player = game[playerId];
 
-  quizState.locked = false;
-  quizState.timeLeft = 20;
-
   setText("quiz-player", "🎮 Vez de " + player.name + " — " + (q.type === "batman" ? "🦇 Batman" : "✍️ Pontuação"));
   setText("quiz-progress", "Pergunta " + (quizState.index + 1) + " de " + quizState.queue.length);
   setText("quiz-question", replaceNames(q.q));
+  setText("quiz-timer", "—");
 
   var fb = getElement("quiz-feedback");
   if (fb) { fb.textContent = ""; fb.className = "quiz-feedback"; }
-  setText("quiz-timer", quizState.timeLeft);
 
   var opts = getElement("quiz-options");
   if (!opts) return;
@@ -768,33 +687,18 @@ function renderQuizQuestion() {
     btn.className = "quiz-opt";
     btn.textContent = opt;
     btn.addEventListener("click", function () {
-      if (quizState.locked) return;
       handleQuizAnswer(btn, opt, q, playerId);
     });
     opts.appendChild(btn);
   });
-
-  quizState.intervalId = setInterval(function () {
-    quizState.timeLeft--;
-    setText("quiz-timer", quizState.timeLeft);
-    if (quizState.timeLeft <= 0) {
-      clearQuizTimers();
-      handleQuizTimeout(q, playerId);
-    }
-  }, 1000);
 }
 
 function handleQuizAnswer(btn, choice, q, playerId) {
-  if (quizState.locked) return;
-  quizState.locked = true;
-  clearQuizTimers();
-
   var player = game[playerId];
   var isCorrect = choice === q.answer;
   var fb = getElement("quiz-feedback");
-
-  // Desabilita todos os botões para não clicar 2x
   var opts = getElement("quiz-options");
+
   if (opts) {
     Array.prototype.forEach.call(opts.children, function (b) {
       b.disabled = true;
@@ -818,63 +722,35 @@ function handleQuizAnswer(btn, choice, q, playerId) {
   updateCharacterUI();
 
   if (game.lives <= 0) {
-    quizState.timeoutId = setTimeout(function () { endGame("lose"); }, 1200);
+    endGame("lose");
     return;
   }
 
-  quizState.timeoutId = setTimeout(function () {
-    quizState.index++;
-    renderQuizQuestion();
-  }, 1400);
-}
-
-function handleQuizTimeout(q, playerId) {
-  if (quizState.locked) return;
-  quizState.locked = true;
-  clearQuizTimers();
-  game.lives--;
-  updateCharacterUI();
-
-  var opts = getElement("quiz-options");
+  // Botão manual para avançar (sem setTimeout)
   if (opts) {
-    Array.prototype.forEach.call(opts.children, function (b) {
-      b.disabled = true;
-      if (b.textContent === q.answer) b.classList.add("correct");
+    var nextBtn = document.createElement("button");
+    nextBtn.className = "btn-primary";
+    nextBtn.style.marginTop = "1rem";
+    nextBtn.textContent = "▶ Próxima pergunta";
+    nextBtn.addEventListener("click", function () {
+      quizState.index++;
+      renderQuizQuestion();
     });
+    opts.appendChild(nextBtn);
   }
-
-  var fb = getElement("quiz-feedback");
-  if (fb) { fb.textContent = "⏰ Tempo esgotado! A resposta era \"" + q.answer + "\""; fb.className = "quiz-feedback err"; }
-
-  if (game.lives <= 0) {
-    quizState.timeoutId = setTimeout(function () { endGame("lose"); }, 1200);
-    return;
-  }
-
-  quizState.timeoutId = setTimeout(function () {
-    quizState.index++;
-    renderQuizQuestion();
-  }, 1400);
 }
 
 function finishQuiz() {
-  clearQuizTimers();
-  quizState.locked = false;
   addLog("Quiz concluído: " + quizState.correct + " acerto(s).");
   game.score += quizState.correct * 5;
   updateCharacterUI();
 
   var next = quizState.next;
   quizState.next = "";
-  if (next) {
-    renderScene(next);
-  } else {
-    showError("quizState.next vazio");
-  }
+  if (next) renderScene(next);
 }
 
 function endGame(type) {
-  clearQuizTimers();
   showScreen("end-screen");
 
   setText("final-score", String(game.score));
