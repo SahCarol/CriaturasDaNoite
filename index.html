@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batman: Criaturas da Noite — RPG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="gotham-bg"></div>
+
+  <main class="game-container">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="logo">🦇 CRIATURAS DA NOITE</div>
+      <div class="top-stats">
+        <span id="chapterTag">Prólogo</span>
+        <span id="playerTag">✦ Decisão conjunta</span>
+      </div>
+    </header>
+
+    <!-- HUD DOS PERSONAGENS -->
+    <section class="characters-hud">
+      <div class="char-card">
+        <div class="char-header">
+          <span class="char-name" id="p1Name">Bruce</span>
+          <span class="char-house" id="p1House">Wayne</span>
+        </div>
+        <div class="bar-row"><span>HP</span><div class="bar"><div id="p1Hp" class="fill hp"></div></div><span id="p1HpText">100/100</span></div>
+        <div class="bar-row"><span>Foco</span><div class="bar"><div id="p1Mana" class="fill mana"></div></div><span id="p1ManaText">100/100</span></div>
+        <div class="bar-row"><span>XP</span><div class="bar"><div id="p1Xp" class="fill xp"></div></div><span id="p1XpText">0</span></div>
+        <div class="attrs">
+          <span>🦇 Coragem <b id="p1Bravery">0</b></span>
+          <span>🧠 Inteligência <b id="p1Intelligence">0</b></span>
+          <span>💚 Empatia <b id="p1Empathy">0</b></span>
+        </div>
+      </div>
+
+      <div class="char-card">
+        <div class="char-header">
+          <span class="char-name" id="p2Name">Selina</span>
+          <span class="char-house" id="p2House">Kyle</span>
+        </div>
+        <div class="bar-row"><span>HP</span><div class="bar"><div id="p2Hp" class="fill hp"></div></div><span id="p2HpText">100/100</span></div>
+        <div class="bar-row"><span>Foco</span><div class="bar"><div id="p2Mana" class="fill mana"></div></div><span id="p2ManaText">100/100</span></div>
+        <div class="bar-row"><span>XP</span><div class="bar"><div id="p2Xp" class="fill xp"></div></div><span id="p2XpText">0</span></div>
+        <div class="attrs">
+          <span>🦇 Coragem <b id="p2Bravery">0</b></span>
+          <span>🧠 Inteligência <b id="p2Intelligence">0</b></span>
+          <span>💚 Empatia <b id="p2Empathy">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELACIONAMENTO + PONTOS -->
+    <section class="relationship-bar">
+      <span>🤝 Amizade <b id="friendship">0</b></span>
+      <span>🛡️ Confiança <b id="trust">0</b></span>
+      <span>⚔️ Rivalidade <b id="rivalry">0</b></span>
+      <span>💞 Afinidade <b id="affinity">0</b></span>
+      <span>🏆 Pontos <b id="score">0</b></span>
+    </section>
+
+    <!-- TELAS -->
+    <section id="start-screen" class="screen active">
+      <div class="bat-symbol"></div>
+      <h1>BATMAN</h1>
+      <h2>CRIATURAS DA NOITE</h2>
+      <p class="intro">
+        Gotham City. Você controla <strong>Bruce Wayne</strong> (18 anos, herdeiro da fortuna Wayne)
+        e <strong>Selina Kyle</strong> (a ladra misteriosa). Juntos, vocês precisam desvendar os
+        <strong>Nightwalkers</strong> — uma gangue que mata os ricos de Gotham e deixa
+        símbolos de pontuação nas cenas do crime.
+      </p>
+      <p class="intro-small">
+        🎮 RPG de estudos com atributos, relacionamento e <strong>quizzes</strong> integrados à história.
+        Cada quiz tem <strong>1 pergunta sobre Batman + 2 sobre pontuação</strong>.
+        A narrativa segue o resumo do livro de Marie Lu. <strong>Nada é salvo</strong> — recarregar a página reinicia tudo.
+      </p>
+      <div class="name-inputs">
+        <label>Jogador 1: <input id="inputP1" value="Bruce" maxlength="12"></label>
+        <label>Jogador 2: <input id="inputP2" value="Selina" maxlength="12"></label>
+      </div>
+      <button id="start-btn" class="btn-primary">▶ COMEÇAR A HISTÓRIA</button>
+    </section>
+
+    <section id="story-screen" class="screen">
+      <div class="scene-art" id="scene-art"></div>
+      <div id="scene" class="scene-content"></div>
+      <div id="choices" class="choices"></div>
+    </section>
+
+    <section id="quiz-screen" class="screen">
+      <div class="quiz-header">
+        <span class="quiz-badge">🧠 QUIZ</span>
+        <span class="quiz-timer">⏱️ <span id="quiz-timer">20</span>s</span>
+      </div>
+      <div class="quiz-progress" id="quiz-progress">Pergunta 1 de 3</div>
+      <p id="quiz-question" class="quiz-question"></p>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+    </section>
+
+    <section id="end-screen" class="screen">
+      <div class="bat-symbol small"></div>
+      <h2 id="end-title">FIM</h2>
+      <p id="end-text"></p>
+      <div class="end-stats">
+        <p>🏆 Pontuação: <strong id="final-score">0</strong></p>
+        <p>🦇 Capítulos: <strong id="final-chapters">0</strong></p>
+        <p>🧠 Acertos no quiz: <strong id="final-quiz">0</strong></p>
+        <p>❤️ Vidas: <strong id="final-lives">0</strong></p>
+      </div>
+      <button id="restart-btn" class="btn-primary">🔄 JOGAR NOVAMENTE</button>
+    </section>
+
+    <!-- LOG -->
+    <section class="log-panel">
+      <h3>📜 Registro</h3>
+      <div id="log" class="log"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
