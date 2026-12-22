@@ -129,7 +129,6 @@
     color: #ffd700;
   }
 
-  /* Placar separado e direto: Bruce (Batman) e Selina (Pontuação) */
   .players {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -334,7 +333,7 @@
   <div class="hud">
     <div class="hud-card"><span class="hud-label">Etapa</span><span class="hud-value" id="hStep">1</span></div>
     <div class="hud-card"><span class="hud-label">Pontos Totais</span><span class="hud-value" id="hScore">0</span></div>
-    <div class="hud-card"><span class="hud-label">Perguntas</span><span class="hud-value" id="hTotal">0/34</span></div>
+    <div class="hud-card"><span class="hud-label">Perguntas</span><span class="hud-value" id="hTotal">0/0</span></div>
   </div>
 
   <div class="players" id="playersBox" style="display:none">
@@ -343,7 +342,7 @@
         <span class="nome" id="nomeP1">Bruce</span>
         <span class="total-pts"><b id="ptsP1">0</b> pts</span>
       </div>
-      <div class="player-specialty">🦇 Responde: <b>Batman</b></div>
+      <div class="player-specialty">🦇 Responde: <b>Batman / Livro</b></div>
       <div class="barra"><div id="barP1" style="width:0%"></div></div>
     </div>
 
@@ -359,8 +358,8 @@
 
   <!-- TELA INICIAL -->
   <div id="telaInicio">
-    <p>Gotham City. Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> para desvendar os <b>Nightwalkers</b>.</p>
-    <p><b>Bruce</b> responde exclusivamente às perguntas de <b>Batman</b>. <b>Selina</b> responde exclusivamente às perguntas de <b>Pontuação</b>.</p>
+    <p>Gotham City. Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> na trama de <b>Batman: Criaturas da Noite</b> (Marie Lu).</p>
+    <p><b>Bruce</b> responde às perguntas sobre o universo <b>Batman e o livro</b>. <b>Selina</b> responde às perguntas sobre <b>Pontuação</b>.</p>
     <div class="inputs">
       <label>Jogador 1 (Batman): <input id="inP1" value="Bruce"></label>
       <label>Jogador 2 (Pontuação): <input id="inP2" value="Selina"></label>
@@ -394,89 +393,190 @@ var estado = {
   totalPerguntas: 0
 };
 
-// ROTEIRO: 3 cenas de prólogo + quizzes intercalados + cenas + epílogo
 var ROTEIRO = [
-  // ---------- PRÓLOGO EXPANDIDO (3 PARTES) ----------
+  // ================= PRÓLOGO =================
   {
     type: "cena",
-    titulo: "Prólogo (1/3) — O Crime na Mansão",
-    texto: "Gotham City, 23h47. A mansão de sir Grant, um dos homens mais ricos da cidade, está silenciosa — exceto pelo som de uma respiração ofegante no salão principal.\n\nO corpo de sir Grant jaz no chão de mármore. O sangue escorre de um corte profundo no peito e forma um círculo quase perfeito ao redor dele, como uma poça de calda cristalizada. Sobre o corpo, os fios de um sistema de segurança arrombado ainda soltam faíscas.\n\nNa parede, pintado às pressas com tinta spray vermelha, brilha o emblema dos Nightwalkers: uma engrenagem quebrada com um morcego estilizado no centro."
+    titulo: "Prólogo (1/4) — O Crime na Mansão de Sir Grant",
+    texto: "Gotham City, 23h47. A mansão de sir Grant está silenciosa — exceto pelo som de uma respiração ofegante no salão principal.\n\nO corpo do milionário jaz no mármore. O sangue forma um círculo quase perfeito ao redor dele, como uma poça de calda cristalizada. Na parede, pintado às pressas com spray vermelho, está o emblema dos Nightwalkers.\n\nUma garota de cara de boneca — olhos grandes e escuros, cílios longos — guarda o spray na mochila e verifica o relógio. Ela odeia se atrasar."
   },
   {
     type: "cena",
-    titulo: "Prólogo (2/3) — A Fuga",
-    texto: "Uma garota de cara de boneca — olhos grandes e escuros, cílios longos, sobrancelhas retas — recolhe as ferramentas na mochila. As luvas baratas estão rasgadas: duas camadas não bastaram contra a faca.\n\nSirenes rompem a noite. Ela ergue o cachecol preto até o nariz, ativa o visor térmico e dispara escadaria abaixo. Não vai para a porta da frente: vai para o porão, onde a janela foi reprogramada para destrancar com um sussurro.\n\nEla se impulsiona para fora no gramado — e uma luz ofuscante a envolve. \"Mãos ao alto!\"\n\nQuando as algemas frias se fecham em seus pulsos, ela ainda sorri por trás do cachecol: \"Vocês me pegaram... por enquanto.\""
+    titulo: "Prólogo (2/4) — A Fuga pelo Porão",
+    texto: "As sirenes se aproximam. A garota ajusta o cachecol preto cobrindo nariz e boca e ativa o visor escuro: a mansão vira uma grade de linhas verdes e sinais térmicos.\n\nEla não corre para a porta da frente. Desce até o porão, onde reprogramou o sistema para destrancar a janela com um comando de voz: — Abrir janela A.\n\nA janela se abre com um clique suave. Ela se esgueira para fora, mas uma luz ofuscante a atinge no gramado: — Mãos ao alto!"
   },
   {
     type: "cena",
-    titulo: "Prólogo (3/3) — Dois Observadores",
-    texto: "A poucos quarteirões dali, num telhado molhado pela garoa, {P1} e {P2} viram as luzes azuis e vermelhas da polícia pintarem a fachada da mansão.\n\n{P1} — Bruce Wayne, 18 anos, herdeiro do império Wayne — observa em silêncio. Ele conhece aquela rua, aquela mansão, aquele mundo de riqueza que os Nightwalkers juraram destruir.\n\n{P2} — Selina Kyle — ajusta o capuz e analisa o padrão: os Nightwalkers não matam por dinheiro. Eles estão mandando uma mensagem. E cada cena do crime traz um símbolo diferente, como se fosse um código de pontuação.\n\nA noite apenas começou. E Gotham vai precisar de vocês."
+    titulo: "Prólogo (3/4) — Capturada",
+    texto: "A polícia a empurra contra o chão. Algemas frias se fecham em seus pulsos. Mesmo com o rosto na terra, ela sorri por trás do cachecol:\n\n— Vocês me pegaram... por enquanto.\n\nEla não parece uma assassina comum. Parece alguém que estava apenas cumprindo uma parte de um plano muito maior — e que sabe exatamente quem a deixou para trás."
+  },
+  {
+    type: "cena",
+    titulo: "Prólogo (4/4) — Os Dois Observadores",
+    texto: "A poucos quarteirões dali, num telhado molhado pela garoa, {P1} e {P2} observam as luzes da polícia.\n\n{P1} é Bruce Wayne, 18 anos, herdeiro do império Wayne. Ele conhece aquela mansão, aquele mundo de riqueza que os Nightwalkers juraram destruir.\n\n{P2} é Selina Kyle. Ela analisa o símbolo na parede de longe e percebe que os Nightwalkers estão deixando pistas em forma de sinais de pontuação."
   },
 
-  // ---------- RODADA 1 ----------
+  // ================= CAPÍTULO 1: O ANIVERSÁRIO =================
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome verdadeiro do Batman?", opcoes: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], resposta: "Bruce Wayne" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Você vai à escola hoje ___'", opcoes: [".", "?", "!", ","], resposta: "?" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Que dia lindo ___'", opcoes: ["?", "!", ",", ":"], resposta: "!" },
 
-  // ---------- RODADA 2 ----------
-  { type: "cena", titulo: "Telhados de Gotham", texto: "{P1} corre pelos telhados. A garota salta para um beco escuro.\n\nDescer agora pode ser uma armadilha." },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da gangue do livro?", opcoes: ["Nightwalkers", "Jokers", "Penguins", "Riddlers"], resposta: "Nightwalkers" },
+  {
+    type: "cena",
+    titulo: "Capítulo 1 — O Aston Martin",
+    texto: "É o aniversário de 18 anos de {P1}. Bruce Wayne testa o limite de seu Aston Martin preto-carvão pelas ruas de Gotham ao entardecer — um presente da WayneTech.\n\nNa chamada de vídeo pelo painel, Alfred Pennyworth reprova: — Um pouco mais devagar nas curvas, patrão.\n\n— O Aston Martin não foi feito para curvas lentas, Alfred."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do carro de Bruce Wayne no livro?", opcoes: ["Aston Martin", "Batmóvel", "Ferrari", "Lamborghini"], resposta: "Aston Martin" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica pergunta?", opcoes: ["?", "!", ".", ","], resposta: "?" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal introduz uma explicação?", opcoes: [":", ";", ",", "?"], resposta: ":" },
 
-  // ---------- RODADA 3 ----------
-  { type: "cena", titulo: "Mansão Wayne — Aniversário", texto: "É o aniversário de 18 anos de {P1}. Alfred ajusta o colarinho: \"O senhor é mesmo filho de Martha.\"\n\nA festa beneficente no Bellingham Hall vai começar." },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é a cidade do Batman?", opcoes: ["Gotham", "Metrópolis", "Central City", "Star City"], resposta: "Gotham" },
+  {
+    type: "cena",
+    titulo: "Capítulo 1 — A Tradição de Martha Wayne",
+    texto: "Todos os anos, em vez de comemorar o próprio aniversário, Martha Wayne promovia uma festa beneficente para o Fundo de Proteção Legal de Gotham. Bruce seguiu a tradição da mãe.\n\nAlfred diz: — O senhor é mesmo filho de Martha, organizando esse evento. Ela ficaria orgulhosa.\n\nBruce fecha os olhos por um instante ao ouvir o nome da mãe."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do fundo criado por Martha Wayne?", opcoes: ["Fundo de Proteção Legal de Gotham", "Fundo Wayne", "Fundo de Justiça", "Fundo Gotham"], resposta: "Fundo de Proteção Legal de Gotham" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Comprei maçãs ___ peras e uvas', qual sinal usar?", opcoes: [",", ".", "!", ";"], resposta: "," },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Cuidado ___'?", opcoes: ["!", "?", ".", ","], resposta: "!" },
 
-  // ---------- RODADA 4 ----------
-  { type: "cena", titulo: "Festa Beneficente", texto: "O Bellingham Hall está lotado. De repente, um símbolo vermelho brilha no céu: os Nightwalkers estão aqui." },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é a autora do livro 'Criaturas da Noite'?", opcoes: ["Marie Lu", "J.K. Rowling", "Suzanne Collins", "Veronica Roth"], resposta: "Marie Lu" },
+  {
+    type: "cena",
+    titulo: "Capítulo 1 — O Bellingham Hall",
+    texto: "No Bellingham Hall, tapete vermelho, paparazzi e guarda-costas. Bruce cresceu sob os holofotes: 'BRUCE WAYNE, 8 ANOS, ÚNICA TESTEMUNHA DA MORTE DOS PAIS!'.\n\nEle trocou trégua com a imprensa: aparece impecável, sorri para as câmeras, e em troca fala sobre os avanços de segurança da WayneTech para Gotham.\n\nDe repente, um grito. No céu, um símbolo vermelho brilha: os Nightwalkers."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da mansão de Bruce Wayne?", opcoes: ["Mansão Wayne", "Mansão Stark", "Mansão Xavier", "Mansão Kent"], resposta: "Mansão Wayne" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Ela perguntou ___ \"Você vem?\"'", opcoes: [":", ",", ";", "."], resposta: ":" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei se vou ___ talvez fique'", opcoes: [";", ":", ".", "!"], resposta: ";" },
 
-  // ---------- RODADA 5 ----------
-  { type: "cena", titulo: "Hackeando o GCPD", texto: "{P1} invade os registros da polícia. Três vítimas receberam cartas com frases incompletas." },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o mordomo de Bruce Wayne?", opcoes: ["Alfred Pennyworth", "Lucius Fox", "James Gordon", "Harvey Dent"], resposta: "Alfred Pennyworth" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
+  // ================= CAPÍTULO 2: A INVESTIGAÇÃO =================
+  {
+    type: "cena",
+    titulo: "Capítulo 2 — A Gangue Nightwalkers",
+    texto: "Os Nightwalkers matam os ricos de Gotham e deixam mensagens nas paredes. Mas há algo estranho: cada cena traz um sinal de pontuação diferente.\n\n{P1} e {P2} percebem que não se trata de vandalismo aleatório — é um código. Cada assassinato é uma frase, e cada sinal é uma pista."
+  },
 
-  // ---------- RODADA 6 ----------
-  { type: "cena", titulo: "Lucius Fox", texto: "Lucius atende: \"Bruce, são 3 da manhã.\" Ele libera os arquivos da WayneTech." },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do carro de Bruce Wayne no livro?", opcoes: ["Aston Martin", "Batmóvel", "Ferrari", "Lamborghini"], resposta: "Aston Martin" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você não devia ter vindo ___'", opcoes: ["!", "?", ",", "."], resposta: "!" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Gotham é nossa ___'", opcoes: [".", "?", "!", ","], resposta: "." },
-
-  // ---------- RODADA 7 ----------
-  { type: "cena", titulo: "Batcaverna", texto: "{P1} e {P2} descem à Batcaverna. \"O símbolo é um código de pontuação\", diz {P1}. \"Os Nightwalkers estão deixando mensagens.\"" },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da mansão de Bruce Wayne?", opcoes: ["Mansão Wayne", "Mansão Stark", "Mansão Xavier", "Mansão Kent"], resposta: "Mansão Wayne" },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da gangue do livro?", opcoes: ["Nightwalkers", "Jokers", "Penguins", "Riddlers"], resposta: "Nightwalkers" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal separa orações coordenadas?", opcoes: [";", ",", ":", "!"], resposta: ";" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Que horas são ___', qual sinal usar?", opcoes: ["?", "!", ".", ";"], resposta: "?" },
 
-  // ---------- RODADA 8 ----------
-  { type: "cena", titulo: "Patrulha Noturna", texto: "{P1} veste o traje. Nos telhados, o símbolo vermelho dos Nightwalkers pisca. {P2} aparece: \"Vamos juntos?\"" },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem matou os pais de Bruce Wayne?", opcoes: ["Joe Chill", "Coringa", "Bane", "Charada"], resposta: "Joe Chill" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Terminei a lição ___'", opcoes: [".", "?", "!", ","], resposta: "." },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica fala de personagem em diálogo?", opcoes: ["Travessão", "Vírgula", "Ponto e vírgula", "Aspas"], resposta: "Travessão" },
+  {
+    type: "cena",
+    titulo: "Capítulo 2 — Hackeando o GCPD",
+    texto: "Durante anos, Bruce passou noites ouvindo a frequência da polícia e investigando casos arquivados. Agora, ele invade os registros do GCPD e cruza dados.\n\nTrês vítimas dos Nightwalkers tinham algo em comum: todas receberam cartas com frases incompletas antes de morrer."
+  },
 
-  // ---------- RODADA 9 ----------
-  { type: "cena", titulo: "A Armadilha", texto: "Numa fábrica abandonada, dezenas de Nightwalkers. O líder tira a máscara: alguém da WayneTech." },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do fundo criado por Martha Wayne?", opcoes: ["Fundo de Proteção Legal de Gotham", "Fundo Wayne", "Fundo de Justiça", "Fundo Gotham"], resposta: "Fundo de Proteção Legal de Gotham" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal usa-se para indicar dúvida ou hesitação?", opcoes: ["Reticências", "Ponto final", "Exclamação", "Dois-pontos"], resposta: "Reticências" },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é a cidade do Batman?", opcoes: ["Gotham", "Metrópolis", "Central City", "Star City"], resposta: "Gotham" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
+
+  // ================= CAPÍTULO 3: A PRISÃO E MADELEINE =================
+  {
+    type: "cena",
+    titulo: "Capítulo 3 — A Garota de Cara de Boneca",
+    texto: "A garota capturada no prólogo é levada para a prisão de Arkham. Ela tem nome: Madeleine Wallace. Jovem, inteligente, fria.\n\nEla se recusa a falar com a polícia. Só aceita conversar com uma pessoa: Bruce Wayne."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da garota capturada no prólogo?", opcoes: ["Madeleine Wallace", "Harleen Quinzel", "Barbara Gordon", "Selina Kyle"], resposta: "Madeleine Wallace" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você não devia ter vindo ___'", opcoes: ["!", "?", ",", "."], resposta: "!" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Gotham é nossa ___'", opcoes: [".", "?", "!", ","], resposta: "." },
+
+  {
+    type: "cena",
+    titulo: "Capítulo 4 — Arkham",
+    texto: "Bruce entra na cela de Madeleine. Ela o encara com um sorriso enigmático.\n\n— Bruce Wayne. Que honra.\n\nEla fala por enigmas e sinais de pontuação. Bruce percebe que ela sabe muito mais sobre os Nightwalkers do que revela."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Em que prisão Madeleine Wallace é mantida?", opcoes: ["Arkham", "Blackgate", "Belle Reve", "Rikers"], resposta: "Arkham" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para indicar dúvida ou hesitação?", opcoes: ["Reticências", "Ponto final", "Exclamação", "Dois-pontos"], resposta: "Reticências" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Ele disse ___ \"Vou voltar\"', qual sinal usar?", opcoes: [":", ";", ",", "?"], resposta: ":" },
 
-  // ---------- RODADA 10 ----------
-  { type: "cena", titulo: "Batalha Final", texto: "{P1} persegue o líder até o telhado. \"Gotham é de todos\", {P1} responde. E salta.\n\nVocês derrotam os Nightwalkers e salvam Gotham... por enquanto." },
+  // ================= CAPÍTULO 5-6: BATCAVERNA E LUCIUS =================
+  {
+    type: "cena",
+    titulo: "Capítulo 5 — Batcaverna",
+    texto: "A Batcaverna é um labirinto de luzes azuis e telas. {P1} se senta na cadeira central. O supercomputador analisa os símbolos das cenas do crime.\n\n— Bruce, os símbolos são códigos de pontuação — diz o sistema. — Os Nightwalkers estão deixando mensagens para você."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do carro de Bruce Wayne no livro?", opcoes: ["Aston Martin", "Batmóvel", "Ferrari", "Lamborghini"], resposta: "Aston Martin" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para encerrar uma frase declarativa?", opcoes: ["Ponto final", "Vírgula", "Interrogação", "Exclamação"], resposta: "Ponto final" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Gotham ___ cidade sombria', qual sinal separa sujeito e aposto explicativo?", opcoes: [",", ".", "!", ";"], resposta: "," },
+
+  {
+    type: "cena",
+    titulo: "Capítulo 6 — Lucius Fox",
+    texto: "Bruce chama Lucius Fox de madrugada: — Preciso de acesso aos arquivos da WayneTech.\n\nLucius suspira: — Você sabe que isso é ilegal, certo?\n\n— Eu sei.\n\n— Então vou fingir que não ouvi.\n\nOs arquivos mostram que todos os Nightwalkers foram demitidos da WayneTech. Alguém os recrutou por dentro."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o aliado tecnológico de Bruce Wayne na WayneTech?", opcoes: ["Lucius Fox", "Alfred Pennyworth", "James Gordon", "Harvey Dent"], resposta: "Lucius Fox" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica fala de personagem em diálogo?", opcoes: ["Travessão", "Vírgula", "Ponto e vírgula", "Aspas"], resposta: "Travessão" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Terminei a lição ___'", opcoes: [".", "?", "!", ","], resposta: "." },
+
+  // ================= CAPÍTULO 7-8: ALFRED E A VERDADE =================
+  {
+    type: "cena",
+    titulo: "Capítulo 7 — Alfred Pennyworth",
+    texto: "Alfred é o guardião de Bruce. Mais do que um mordomo, é a personificação da razão de Bruce.\n\n— Patrão, o senhor precisa dormir — diz Alfred, preparando chá na Mansão Wayne.\n\n— Não posso, Alfred. As Nightwalkers vão atacar de novo."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o mordomo e guardião de Bruce Wayne?", opcoes: ["Alfred Pennyworth", "Lucius Fox", "James Gordon", "Harvey Dent"], resposta: "Alfred Pennyworth" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O próximo será o prefeito ___'", opcoes: ["!", "?", ",", "."], resposta: "!" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Nós somos ___'", opcoes: [".", "?", "!", ";"], resposta: "." },
+
+  {
+    type: "cena",
+    titulo: "Capítulo 8 — A Verdade sobre Madeleine",
+    texto: "Bruce descobre que Madeleine não é uma assassina comum: ela foi recrutada por alguém de dentro da WayneTech e está sendo usada como peão.\n\nEla revela: — Ele tem acesso a tudo. Até à WayneTech.\n\nBruce entende: o líder dos Nightwalkers está dentro de sua própria empresa."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem matou os pais de Bruce Wayne?", opcoes: ["Joe Chill", "Coringa", "Bane", "Charada"], resposta: "Joe Chill" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Gotham precisa de ___'", opcoes: ["!", "?", ".", ","], resposta: "!" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você vai morrer ___'", opcoes: [".", "?", "!", ","], resposta: "." },
+
+  // ================= CAPÍTULO 9-10: A ARMADILHA =================
+  {
+    type: "cena",
+    titulo: "Capítulo 9 — Patrulha Noturna",
+    texto: "{P1} veste o traje. A capa se abre como asas. Nos telhados de Gotham, uma luz vermelha pisca: o símbolo dos Nightwalkers.\n\n{P2} aparece ao lado: — Vamos juntos?\n\nEles seguem o símbolo até uma fábrica abandonada."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome verdadeiro do Batman?", opcoes: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], resposta: "Bruce Wayne" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
+
+  {
+    type: "cena",
+    titulo: "Capítulo 10 — A Armadilha",
+    texto: "Na fábrica abandonada, dezenas de Nightwalkers cercam Bruce e Selina. O líder tira a máscara: é alguém que Bruce conhece da WayneTech.\n\n— Bruce Wayne. Que honra. Você não devia ter vindo sozinho."
+  },
+
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o lema dos Nightwalkers no livro?", opcoes: ["Matar os ricos", "Proteger Gotham", "Vingar os pobres", "Justiça para todos"], resposta: "Matar os ricos" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei ___ talvez eu vá'", opcoes: [",", ";", ":", "!"], resposta: "," },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal fecha uma pergunta retórica?", opcoes: ["?", "!", ".", ";"], resposta: "?" },
 
-  // ---------- EPÍLOGO ----------
-  { type: "cena", titulo: "Epílogo — Gotham Respira", texto: "A polícia leva os Nightwalkers. Alfred serve chá na Mansão Wayne.\n\n\"O senhor fez um bom trabalho esta noite, patrão.\" {P1} olha para o símbolo do morcego refletido no vitral. {P2} sorri: \"Até a próxima, Bruce.\"" },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da cidade em que o Batman atua?", opcoes: ["Gotham", "Nova York", "Londres", "Tóquio"], resposta: "Gotham" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para encerrar uma frase declarativa?", opcoes: ["Ponto final", "Vírgula", "Interrogação", "Exclamação"], resposta: "Ponto final" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Gotham ___ cidade sombria', qual sinal separa sujeito e aposto explicativo?", opcoes: [",", ".", "!", ";"], resposta: "," }
+  // ================= CAPÍTULO 11: BATALHA FINAL =================
+  {
+    type: "cena",
+    titulo: "Capítulo 11 — Batalha Final",
+    texto: "{P1} luta como um demônio. Um a um, os Nightwalkers caem. O líder foge pela porta dos fundos.\n\n{P1} o persegue até o telhado. — Você não pode vencer, Wayne. Gotham é nossa.\n\n— Gotham é de todos — {P1} responde. E salta."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é a cidade em que o Batman atua?", opcoes: ["Gotham", "Nova York", "Londres", "Tóquio"], resposta: "Gotham" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Ela chegou ___ todos aplaudiram'", opcoes: [",", ".", "?", ":"], resposta: "," },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Que susto ___'", opcoes: ["!", "?", ".", ","], resposta: "!" },
+
+  // ================= EPÍLOGO =================
+  {
+    type: "cena",
+    titulo: "Epílogo — Gotham Respira",
+    texto: "A polícia leva os Nightwalkers. Alfred serve chá na Mansão Wayne.\n\n— O senhor fez um bom trabalho esta noite, patrão.\n\n{P1} olha para o símbolo do morcego refletido no vitral. {P2} sorri:\n\n— Até a próxima, Bruce.\n\nGotham está a salvo... por enquanto."
+  },
+
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é a autora do livro 'Batman: Criaturas da Noite'?", opcoes: ["Marie Lu", "J.K. Rowling", "Suzanne Collins", "Veronica Roth"], resposta: "Marie Lu" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Eles venceram ___ por enquanto'", opcoes: [",", ";", ":", "!"], resposta: "," },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você confia em mim ___'", opcoes: ["?", "!", ".", ";"], resposta: "?" }
 ];
 
 estado.totalPerguntas = ROTEIRO.filter(function(i){ return i.type === "quiz"; }).length;
@@ -494,7 +594,6 @@ function atualizarHUD() {
   $("ptsP1").textContent = estado.ptsP1;
   $("ptsP2").textContent = estado.ptsP2;
 
-  // Bruce faz ~1/3 das perguntas (Batman), Selina faz ~2/3 (Pontuação)
   var totalBat = Math.max(1, Math.round(estado.totalPerguntas / 3));
   var totalPont = Math.max(1, estado.totalPerguntas - totalBat);
 
@@ -512,7 +611,6 @@ function avancar() {
   renderizar();
 }
 
-// FIXO: Bruce (p1) responde Batman; Selina (p2) responde Pontuação
 function descobrirJogador(item) {
   return item.tipo.indexOf("Batman") !== -1 ? "p1" : "p2";
 }
@@ -633,7 +731,7 @@ function mostrarFim() {
   var html = "<h3>Placar Final</h3>";
   html += "<p>🏆 Pontuação total: <b>" + estado.score + "</b> (" + estado.quizAcertos + " de " + estado.totalPerguntas + " acertos)</p>";
   html += "<hr style='border-color:rgba(255,215,0,0.2);margin:0.5rem 0'>";
-  html += "<p>🦇 <b>" + estado.p1 + " (Batman):</b> " + estado.ptsP1 + " pts</p>";
+  html += "<p>🦇 <b>" + estado.p1 + " (Batman/Livro):</b> " + estado.ptsP1 + " pts</p>";
   html += "<p>✍️ <b>" + estado.p2 + " (Pontuação):</b> " + estado.ptsP2 + " pts</p>";
 
   $("fimStats").innerHTML = html;
