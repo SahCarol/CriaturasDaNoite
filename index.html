@@ -19,7 +19,6 @@
     overflow-x: hidden;
   }
 
-  /* Fundo estilo Gotham */
   .bg {
     position: fixed;
     inset: 0;
@@ -103,12 +102,11 @@
     margin-top: 0.2rem;
   }
 
-  /* HUD Geral */
   .hud {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.6rem;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.85rem;
   }
   .hud-card {
     background: linear-gradient(180deg, rgba(255, 215, 0, 0.07), rgba(255, 215, 0, 0.02));
@@ -131,7 +129,7 @@
     color: #ffd700;
   }
 
-  /* Placar detalhado dos dois jogadores */
+  /* Placar separado e direto: Bruce (Batman) e Selina (Pontuação) */
   .players {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -142,7 +140,7 @@
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 16px;
-    padding: 0.75rem 0.85rem;
+    padding: 0.75rem 0.9rem;
     transition: all 0.25s ease;
   }
   .player-card.ativo {
@@ -154,38 +152,27 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.88rem;
-    font-weight: 800;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.25rem;
   }
-  .player-top .nome { color: #ffd700; }
+  .player-top .nome {
+    color: #ffd700;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
   .player-top .total-pts {
     background: rgba(255, 215, 0, 0.15);
     color: #ffd700;
-    padding: 0.15rem 0.55rem;
+    padding: 0.15rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+    font-weight: 800;
   }
-  .sub-scores {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.4rem;
+  .player-specialty {
     font-size: 0.72rem;
-    color: #b8bdd6;
+    color: #8c91b0;
     margin-bottom: 0.45rem;
   }
-  .sub-score-item {
-    background: rgba(0, 0, 0, 0.25);
-    border-radius: 8px;
-    padding: 0.3rem 0.4rem;
-    text-align: center;
-  }
-  .sub-score-item b {
-    display: block;
-    color: #60a5fa;
-    font-size: 0.85rem;
-  }
-  .sub-score-item.pontuacao b { color: #a78bfa; }
+  .player-specialty b { color: #cbd5e1; }
   .barra {
     height: 6px;
     border-radius: 999px;
@@ -270,7 +257,6 @@
     font-size: 0.72rem;
     color: #8c91b0;
     margin-bottom: 0.65rem;
-    letter-spacing: 0.5px;
   }
   .pergunta {
     font-size: 1.05rem;
@@ -347,7 +333,7 @@
 
   <div class="hud">
     <div class="hud-card"><span class="hud-label">Etapa</span><span class="hud-value" id="hStep">1</span></div>
-    <div class="hud-card"><span class="hud-label">Total de Pontos</span><span class="hud-value" id="hScore">0</span></div>
+    <div class="hud-card"><span class="hud-label">Pontos Totais</span><span class="hud-value" id="hScore">0</span></div>
     <div class="hud-card"><span class="hud-label">Perguntas</span><span class="hud-value" id="hTotal">0/34</span></div>
   </div>
 
@@ -357,10 +343,7 @@
         <span class="nome" id="nomeP1">Bruce</span>
         <span class="total-pts"><b id="ptsP1">0</b> pts</span>
       </div>
-      <div class="sub-scores">
-        <div class="sub-score-item">🦇 Batman <b id="batP1">0</b></div>
-        <div class="sub-score-item pontuacao">✍️ Pontuação <b id="pontP1">0</b></div>
-      </div>
+      <div class="player-specialty">🦇 Responde: <b>Batman</b></div>
       <div class="barra"><div id="barP1" style="width:0%"></div></div>
     </div>
 
@@ -369,10 +352,7 @@
         <span class="nome" id="nomeP2">Selina</span>
         <span class="total-pts"><b id="ptsP2">0</b> pts</span>
       </div>
-      <div class="sub-scores">
-        <div class="sub-score-item">🦇 Batman <b id="batP2">0</b></div>
-        <div class="sub-score-item pontuacao">✍️ Pontuação <b id="pontP2">0</b></div>
-      </div>
+      <div class="player-specialty">✍️ Responde: <b>Pontuação</b></div>
       <div class="barra"><div id="barP2" style="width:0%"></div></div>
     </div>
   </div>
@@ -380,10 +360,10 @@
   <!-- TELA INICIAL -->
   <div id="telaInicio">
     <p>Gotham City. Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> para desvendar os <b>Nightwalkers</b>.</p>
-    <p>O jogo tem um <b>prólogo em 3 partes</b> e <b>10 rodadas de quiz</b> (1 pergunta de Batman + 2 de Pontuação por rodada), alternando quem responde.</p>
+    <p><b>Bruce</b> responde exclusivamente às perguntas de <b>Batman</b>. <b>Selina</b> responde exclusivamente às perguntas de <b>Pontuação</b>.</p>
     <div class="inputs">
-      <label>Jogador 1: <input id="inP1" value="Bruce"></label>
-      <label>Jogador 2: <input id="inP2" value="Selina"></label>
+      <label>Jogador 1 (Batman): <input id="inP1" value="Bruce"></label>
+      <label>Jogador 2 (Pontuação): <input id="inP2" value="Selina"></label>
     </div>
     <button class="btn btn-center" id="btnIniciar">▶ COMEÇAR A HISTÓRIA</button>
   </div>
@@ -411,16 +391,10 @@ var estado = {
   p2: "Selina",
   ptsP1: 0,
   ptsP2: 0,
-  batP1: 0,
-  batP2: 0,
-  pontP1: 0,
-  pontP2: 0,
   totalPerguntas: 0
 };
 
-// ROTEIRO:
-// 3 cenas de prólogo + 10 rodadas × (1 cena + 3 quizzes) + cena final
-// Total: 34 perguntas (10 de Batman + 24 de Pontuação)
+// ROTEIRO: 3 cenas de prólogo + quizzes intercalados + cenas + epílogo
 var ROTEIRO = [
   // ---------- PRÓLOGO EXPANDIDO (3 PARTES) ----------
   {
@@ -498,12 +472,11 @@ var ROTEIRO = [
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei ___ talvez eu vá'", opcoes: [",", ";", ":", "!"], resposta: "," },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal fecha uma pergunta retórica?", opcoes: ["?", "!", ".", ";"], resposta: "?" },
 
-  // ---------- RODADA BÔNUS 11 (4 perguntas extras de fechamento) ----------
+  // ---------- EPÍLOGO ----------
   { type: "cena", titulo: "Epílogo — Gotham Respira", texto: "A polícia leva os Nightwalkers. Alfred serve chá na Mansão Wayne.\n\n\"O senhor fez um bom trabalho esta noite, patrão.\" {P1} olha para o símbolo do morcego refletido no vitral. {P2} sorri: \"Até a próxima, Bruce.\"" },
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da cidade em que o Batman atua?", opcoes: ["Gotham", "Nova York", "Londres", "Tóquio"], resposta: "Gotham" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para encerrar uma frase declarativa?", opcoes: ["Ponto final", "Vírgula", "Interrogação", "Exclamação"], resposta: "Ponto final" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Gotham ___ cidade sombria', qual sinal separa sujeito e aposto explicativo?", opcoes: [",", ".", "!", ";"], resposta: "," },
-  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o parceiro tecnológico de Bruce Wayne?", opcoes: ["Lucius Fox", "Alfred", "Gordon", "Robin"], resposta: "Lucius Fox" }
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Gotham ___ cidade sombria', qual sinal separa sujeito e aposto explicativo?", opcoes: [",", ".", "!", ";"], resposta: "," }
 ];
 
 estado.totalPerguntas = ROTEIRO.filter(function(i){ return i.type === "quiz"; }).length;
@@ -520,14 +493,13 @@ function atualizarHUD() {
   $("nomeP2").textContent = estado.p2;
   $("ptsP1").textContent = estado.ptsP1;
   $("ptsP2").textContent = estado.ptsP2;
-  $("batP1").textContent = estado.batP1;
-  $("batP2").textContent = estado.batP2;
-  $("pontP1").textContent = estado.pontP1;
-  $("pontP2").textContent = estado.pontP2;
 
-  var maxPts = Math.max(1, Math.ceil(estado.totalPerguntas) * 10);
-  $("barP1").style.width = Math.min(100, (estado.ptsP1 / maxPts) * 100) + "%";
-  $("barP2").style.width = Math.min(100, (estado.ptsP2 / maxPts) * 100) + "%";
+  // Bruce faz ~1/3 das perguntas (Batman), Selina faz ~2/3 (Pontuação)
+  var totalBat = Math.max(1, Math.round(estado.totalPerguntas / 3));
+  var totalPont = Math.max(1, estado.totalPerguntas - totalBat);
+
+  $("barP1").style.width = Math.min(100, (estado.ptsP1 / (totalBat * 15)) * 100) + "%";
+  $("barP2").style.width = Math.min(100, (estado.ptsP2 / (totalPont * 15)) * 100) + "%";
 }
 
 function nomes(t) {
@@ -540,14 +512,9 @@ function avancar() {
   renderizar();
 }
 
-// Alterna quem responde a cada pergunta: Bruce, Selina, Bruce...
-function descobrirJogador(passo) {
-  // Conta quantas perguntas de quiz já apareceram antes desta etapa
-  var quizzesAntes = 0;
-  for (var i = 0; i < passo - 1; i++) {
-    if (ROTEIRO[i] && ROTEIRO[i].type === "quiz") quizzesAntes++;
-  }
-  return (quizzesAntes % 2 === 0) ? "p1" : "p2";
+// FIXO: Bruce (p1) responde Batman; Selina (p2) responde Pontuação
+function descobrirJogador(item) {
+  return item.tipo.indexOf("Batman") !== -1 ? "p1" : "p2";
 }
 
 function renderizar() {
@@ -582,7 +549,7 @@ function renderizar() {
   }
 
   if (item.type === "quiz") {
-    var quem = descobrirJogador(estado.passo);
+    var quem = descobrirJogador(item);
     var jogador = quem === "p1" ? estado.p1 : estado.p2;
 
     $("cardP1").classList.toggle("ativo", quem === "p1");
@@ -632,18 +599,11 @@ function responder(botao, escolhido, item, quem) {
   }
 
   var fb = $("feedbackAtual");
-  var ehBatman = (item.tipo.indexOf("Batman") !== -1);
 
   if (escolhido === item.resposta) {
     estado.score += 15;
     estado.quizAcertos++;
-    if (quem === "p1") {
-      estado.ptsP1 += 15;
-      if (ehBatman) estado.batP1++; else estado.pontP1++;
-    } else {
-      estado.ptsP2 += 15;
-      if (ehBatman) estado.batP2++; else estado.pontP2++;
-    }
+    if (quem === "p1") estado.ptsP1 += 15; else estado.ptsP2 += 15;
     botao.className = "btn btn-green";
     fb.className = "fb ok";
     fb.textContent = "✅ Correto! +15 pontos para " + (quem === "p1" ? estado.p1 : estado.p2);
@@ -673,8 +633,8 @@ function mostrarFim() {
   var html = "<h3>Placar Final</h3>";
   html += "<p>🏆 Pontuação total: <b>" + estado.score + "</b> (" + estado.quizAcertos + " de " + estado.totalPerguntas + " acertos)</p>";
   html += "<hr style='border-color:rgba(255,215,0,0.2);margin:0.5rem 0'>";
-  html += "<p><b>" + estado.p1 + ":</b> " + estado.ptsP1 + " pts | 🦇 Batman: " + estado.batP1 + " | ✍️ Pontuação: " + estado.pontP1 + "</p>";
-  html += "<p><b>" + estado.p2 + ":</b> " + estado.ptsP2 + " pts | 🦇 Batman: " + estado.batP2 + " | ✍️ Pontuação: " + estado.pontP2 + "</p>";
+  html += "<p>🦇 <b>" + estado.p1 + " (Batman):</b> " + estado.ptsP1 + " pts</p>";
+  html += "<p>✍️ <b>" + estado.p2 + " (Pontuação):</b> " + estado.ptsP2 + " pts</p>";
 
   $("fimStats").innerHTML = html;
 }
@@ -683,9 +643,8 @@ function iniciar() {
   estado.passo = 1;
   estado.score = 0;
   estado.quizAcertos = 0;
-  estado.ptsP1 = 0; estado.ptsP2 = 0;
-  estado.batP1 = 0; estado.batP2 = 0;
-  estado.pontP1 = 0; estado.pontP2 = 0;
+  estado.ptsP1 = 0;
+  estado.ptsP2 = 0;
   estado.p1 = ($("inP1").value || "Bruce").trim() || "Bruce";
   estado.p2 = ($("inP2").value || "Selina").trim() || "Selina";
 
