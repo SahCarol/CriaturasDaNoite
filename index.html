@@ -10,7 +10,6 @@
   <div class="gotham-bg"></div>
 
   <main class="game-container">
-    <!-- TOP BAR -->
     <header class="top-bar">
       <div class="logo">🦇 CRIATURAS DA NOITE</div>
       <div class="top-stats">
@@ -19,7 +18,6 @@
       </div>
     </header>
 
-    <!-- HUD -->
     <section class="characters-hud">
       <div class="char-card" id="cardP1">
         <div class="char-header">
@@ -52,7 +50,6 @@
       </div>
     </section>
 
-    <!-- RELACIONAMENTO -->
     <section class="relationship-bar">
       <span>🤝 Amizade <b id="friendship">0</b></span>
       <span>🛡️ Confiança <b id="trust">0</b></span>
@@ -61,22 +58,18 @@
       <span>🏆 Pontos <b id="score">0</b></span>
     </section>
 
-    <!-- TELAS -->
     <section id="start-screen" class="screen active">
       <div class="bat-symbol"></div>
       <h1>BATMAN</h1>
       <h2>CRIATURAS DA NOITE</h2>
       <p class="intro">
-        Gotham City. Você controla <strong>Bruce Wayne</strong> (18 anos, herdeiro da fortuna Wayne)
-        e <strong>Selina Kyle</strong> (a ladra misteriosa). Juntos, vocês precisam desvendar os
-        <strong>Nightwalkers</strong> — uma gangue que mata os ricos de Gotham e deixa
-        símbolos de pontuação nas cenas do crime.
+        Gotham City. Você controla <strong>Bruce Wayne</strong> e <strong>Selina Kyle</strong>.
+        Juntos, vocês precisam desvendar os <strong>Nightwalkers</strong> — uma gangue que mata
+        os ricos de Gotham e deixa símbolos de pontuação nas cenas do crime.
       </p>
       <p class="intro-small">
-        🎮 RPG de estudos com atributos, relacionamento e <strong>quizzes obrigatórios</strong>
-        entre capítulos. Cada jogador responde <strong>as suas próprias perguntas de pontuação</strong>.
-        Quando a decisão for conjunta e houver empate, entra um <strong>desempate</strong>.
-        A narrativa segue o resumo do livro de Marie Lu. <strong>Nada é salvo</strong> — recarregar a página reinicia tudo.
+        🎮 RPG de estudos com quizzes obrigatórios. Cada jogador responde as suas próprias perguntas.
+        Decisões conjuntas com empate entram em desempate. <strong>Nada é salvo.</strong>
       </p>
       <div class="name-inputs">
         <label>Jogador 1: <input id="inputP1" value="Bruce" maxlength="12"></label>
@@ -91,7 +84,6 @@
       <div id="choices" class="choices"></div>
     </section>
 
-    <!-- TELA DE QUIZ (individual por jogador) -->
     <section id="quiz-screen" class="screen">
       <div class="quiz-header">
         <span class="quiz-badge">🧠 QUIZ OBRIGATÓRIO</span>
@@ -104,32 +96,18 @@
       <div id="quiz-feedback" class="quiz-feedback"></div>
     </section>
 
-    <!-- TELA DE TRANSIÇÃO ENTRE JOGADORES -->
-    <section id="handoff-screen" class="screen">
-      <div class="handoff-icon">🤝</div>
-      <h2 id="handoff-title">Passe o controle</h2>
-      <p id="handoff-text">Agora é a vez de Selina responder.</p>
-      <button id="handoff-btn" class="btn-primary">▶ CONTINUAR</button>
-    </section>
-
-    <!-- TELA DE VOTAÇÃO -->
     <section id="vote-screen" class="screen">
-      <div class="vote-header">
-        <span class="vote-badge">🗳️ VOTAÇÃO CONJUNTA</span>
-      </div>
+      <div class="vote-header"><span class="vote-badge">🗳️ VOTAÇÃO CONJUNTA</span></div>
       <h2 id="vote-title">Decisão conjunta</h2>
-      <p id="vote-text">Cada jogador vota em uma opção. Se empatar, entra o desempate.</p>
+      <p id="vote-text">Cada jogador vota em uma opção.</p>
       <div id="vote-options" class="vote-options"></div>
       <div id="vote-feedback" class="vote-feedback"></div>
     </section>
 
-    <!-- TELA DE DESEMPATE -->
     <section id="tie-screen" class="screen">
-      <div class="tie-header">
-        <span class="tie-badge">⚖️ EMPATE!</span>
-      </div>
+      <div class="tie-header"><span class="tie-badge">⚖️ EMPATE!</span></div>
       <h2 id="tie-title">Decisão conjunta empatada</h2>
-      <p id="tie-text">Vocês dois votaram em opções diferentes. Escolham juntos:</p>
+      <p id="tie-text">Escolham juntos:</p>
       <div id="tie-options" class="tie-options"></div>
     </section>
 
@@ -146,14 +124,18 @@
       <button id="restart-btn" class="btn-primary">🔄 JOGAR NOVAMENTE</button>
     </section>
 
-    <!-- LOG -->
     <section class="log-panel">
       <h3>📜 Registro</h3>
       <div id="log" class="log"></div>
+    </section>
+
+    <!-- DEBUG: erros visíveis -->
+    <section id="debug-panel" style="display:none; margin-top:1rem; background:#3b0000; border:1px solid #ef4444; border-radius:12px; padding:0.75rem; color:#fca5a5; font-size:0.75rem; font-family:monospace;">
+      <strong>⚠️ ERRO:</strong>
+      <div id="debug-text"></div>
     </section>
   </main>
 
   <script src="script.js"></script>
 </body>
-</html>
 </html>
