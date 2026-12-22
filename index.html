@@ -87,7 +87,7 @@
 <body>
 <div class="box">
   <h1>🦇 BATMAN: CRIATURAS DA NOITE</h1>
-  <div class="sub">RPG Linear com Quiz Obrigatório</div>
+  <div class="sub">RPG Linear com Quiz Alternado</div>
 
   <div class="hud">
     <span>📍 Passo <b id="hStep">1</b></span>
@@ -97,7 +97,7 @@
 
   <div id="telaInicio">
     <p>Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> em Gotham City para desvendar os Nightwalkers.</p>
-    <p>Em cada etapa você clica em <b>CONTINUAR</b> ou responde uma pergunta.</p>
+    <p>A cada rodada, os dois respondem: <b>1 pergunta de Batman + 2 de Pontuação</b>, alternando quem começa.</p>
     <div class="inputs">
       <label>Jogador 1: <input id="inP1" value="Bruce"></label>
       <label>Jogador 2: <input id="inP2" value="Selina"></label>
@@ -130,152 +130,60 @@ var estado = {
   p2: "Selina"
 };
 
+// Cada rodada alterna quem começa: usa campo "quem"
+// Nas rodadas ímpares, Bruce começa; nas pares, Selina começa.
 var ROTEIRO = [
+  // RODADA 1
   {
     type: "cena",
     titulo: "Prólogo — A Fuga",
     texto: "Gotham City. Noite. A mansão de sir Grant está silenciosa — exceto pelo sangue no chão.\n\nUma garota de cara de boneca acaba de matar o milionário e pinta o símbolo dos Nightwalkers na parede.\n\n{P1} e {P2} testemunham tudo de longe."
   },
-  {
-    type: "quiz",
-    quem: "p1",
-    tipo: "🦇 Batman",
-    pergunta: "Qual é o nome verdadeiro do Batman?",
-    opcoes: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"],
-    resposta: "Bruce Wayne"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa: 'Você vai à escola hoje ___'",
-    opcoes: [".", "?", "!", ","],
-    resposta: "?"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa: 'Que dia lindo ___'",
-    opcoes: ["?", "!", ",", ":"],
-    resposta: "!"
-  },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome verdadeiro do Batman?", opcoes: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], resposta: "Bruce Wayne" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Você vai à escola hoje ___'", opcoes: [".", "?", "!", ","], resposta: "?" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Que dia lindo ___'", opcoes: ["?", "!", ",", ":"], resposta: "!" },
+
+  // RODADA 2
   {
     type: "cena",
     titulo: "Telhados de Gotham",
     texto: "{P1} corre pelos telhados. A garota salta para um beco escuro.\n\nDescer agora pode ser uma armadilha."
   },
-  {
-    type: "quiz",
-    quem: "p1",
-    tipo: "🦇 Batman",
-    pergunta: "Qual é o nome da gangue do livro?",
-    opcoes: ["Nightwalkers", "Jokers", "Penguins", "Riddlers"],
-    resposta: "Nightwalkers"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal indica pergunta?",
-    opcoes: ["?", "!", ".", ","],
-    resposta: "?"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal introduz uma explicação?",
-    opcoes: [":", ";", ",", "?"],
-    resposta: ":"
-  },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da gangue do livro?", opcoes: ["Nightwalkers", "Jokers", "Penguins", "Riddlers"], resposta: "Nightwalkers" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica pergunta?", opcoes: ["?", "!", ".", ","], resposta: "?" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal introduz uma explicação?", opcoes: [":", ";", ",", "?"], resposta: ":" },
+
+  // RODADA 3
   {
     type: "cena",
     titulo: "Mansão Wayne — Aniversário",
     texto: "É o aniversário de 18 anos de {P1}. Alfred ajusta o colarinho: \"O senhor é mesmo filho de Martha.\"\n\nA festa beneficente no Bellingham Hall vai começar."
   },
-  {
-    type: "quiz",
-    quem: "p1",
-    tipo: "🦇 Batman",
-    pergunta: "Qual é a cidade do Batman?",
-    opcoes: ["Gotham", "Metrópolis", "Central City", "Star City"],
-    resposta: "Gotham"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Em 'Comprei maçãs ___ peras e uvas', qual sinal usar?",
-    opcoes: [",", ".", "!", ";"],
-    resposta: ","
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Cuidado ___'?",
-    opcoes: ["!", "?", ".", ","],
-    resposta: "!"
-  },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é a cidade do Batman?", opcoes: ["Gotham", "Metrópolis", "Central City", "Star City"], resposta: "Gotham" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Comprei maçãs ___ peras e uvas', qual sinal usar?", opcoes: [",", ".", "!", ";"], resposta: "," },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Cuidado ___'?", opcoes: ["!", "?", ".", ","], resposta: "!" },
+
+  // RODADA 4
   {
     type: "cena",
     titulo: "Batcaverna",
     texto: "{P1} e {P2} descem à Batcaverna. O supercomputador analisa os dados.\n\n\"O símbolo é um código de pontuação\", diz {P1}. \"Os Nightwalkers estão deixando mensagens.\""
   },
-  {
-    type: "quiz",
-    quem: "p1",
-    tipo: "🦇 Batman",
-    pergunta: "Quem é a autora do livro 'Criaturas da Noite'?",
-    opcoes: ["Marie Lu", "J.K. Rowling", "Suzanne Collins", "Veronica Roth"],
-    resposta: "Marie Lu"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Ela perguntou ___ \"Você vem?\"'",
-    opcoes: [":", ",", ";", "."],
-    resposta: ":"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Não sei se vou ___ talvez fique'",
-    opcoes: [";", ":", ".", "!"],
-    resposta: ";"
-  },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é a autora do livro 'Criaturas da Noite'?", opcoes: ["Marie Lu", "J.K. Rowling", "Suzanne Collins", "Veronica Roth"], resposta: "Marie Lu" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Ela perguntou ___ \"Você vem?\"'", opcoes: [":", ",", ";", "."], resposta: ":" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei se vou ___ talvez fique'", opcoes: [";", ":", ".", "!"], resposta: ";" },
+
+  // RODADA 5
   {
     type: "cena",
     titulo: "A Armadilha",
     texto: "Numa fábrica abandonada, dezenas de Nightwalkers. O líder tira a máscara: alguém da WayneTech.\n\n{P1} e {P2} precisam agir."
   },
-  {
-    type: "quiz",
-    quem: "p1",
-    tipo: "🦇 Batman",
-    pergunta: "Quem é o mordomo de Bruce Wayne?",
-    opcoes: ["Alfred Pennyworth", "Lucius Fox", "James Gordon", "Harvey Dent"],
-    resposta: "Alfred Pennyworth"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'",
-    opcoes: [":", ";", ",", "?"],
-    resposta: ":"
-  },
-  {
-    type: "quiz",
-    quem: "p2",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'",
-    opcoes: [",", ".", "!", ":"],
-    resposta: ","
-  },
+  { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o mordomo de Bruce Wayne?", opcoes: ["Alfred Pennyworth", "Lucius Fox", "James Gordon", "Harvey Dent"], resposta: "Alfred Pennyworth" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
+
+  // FINAL
   {
     type: "cena",
     titulo: "Batalha Final",
@@ -301,6 +209,17 @@ function avancar() {
     return mostrarFim();
   }
   renderizar();
+}
+
+// Descobre de quem é a vez com base na posição dentro da rodada
+function descobrirJogador(passo) {
+  // A cada 4 itens temos 1 cena + 3 quizzes.
+  // Ex.: passo 2,3,4 = rodada 1 (Bruce, Selina, Bruce)
+  //      passo 6,7,8 = rodada 2 (Selina, Bruce, Selina)
+  var posRodada = (passo - 2) % 4; // 0 = 1º quiz, 1 = 2º quiz, 2 = 3º quiz
+  var numRodada = Math.floor((passo - 2) / 4); // 0, 1, 2...
+  var ordem = (numRodada % 2 === 0) ? ["p1", "p2", "p1"] : ["p2", "p1", "p2"];
+  return ordem[posRodada] || "p1";
 }
 
 function renderizar() {
@@ -333,7 +252,8 @@ function renderizar() {
   }
 
   if (item.type === "quiz") {
-    var jogador = item.quem === "p1" ? estado.p1 : estado.p2;
+    var quem = descobrirJogador(estado.passo);
+    var jogador = quem === "p1" ? estado.p1 : estado.p2;
 
     var who = document.createElement("div");
     who.className = "who";
