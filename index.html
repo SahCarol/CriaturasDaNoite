@@ -129,6 +129,7 @@
     color: #ffd700;
   }
 
+  /* Cartões individuais dos jogadores */
   .players {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -151,7 +152,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.35rem;
   }
   .player-top .nome {
     color: #ffd700;
@@ -166,12 +167,18 @@
     font-size: 0.82rem;
     font-weight: 800;
   }
-  .player-specialty {
+  .player-breakdown {
+    display: flex;
+    gap: 0.5rem;
     font-size: 0.72rem;
-    color: #8c91b0;
+    color: #b8bdd6;
     margin-bottom: 0.45rem;
   }
-  .player-specialty b { color: #cbd5e1; }
+  .player-breakdown span {
+    background: rgba(0,0,0,0.25);
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+  }
   .barra {
     height: 6px;
     border-radius: 999px;
@@ -342,7 +349,10 @@
         <span class="nome" id="nomeP1">Bruce</span>
         <span class="total-pts"><b id="ptsP1">0</b> pts</span>
       </div>
-      <div class="player-specialty">🦇 Responde: <b>Batman / Livro</b></div>
+      <div class="player-breakdown">
+        <span>🦇 <b id="batP1">0</b></span>
+        <span>✍️ <b id="pontP1">0</b></span>
+      </div>
       <div class="barra"><div id="barP1" style="width:0%"></div></div>
     </div>
 
@@ -351,7 +361,10 @@
         <span class="nome" id="nomeP2">Selina</span>
         <span class="total-pts"><b id="ptsP2">0</b> pts</span>
       </div>
-      <div class="player-specialty">✍️ Responde: <b>Pontuação</b></div>
+      <div class="player-breakdown">
+        <span>🦇 <b id="batP2">0</b></span>
+        <span>✍️ <b id="pontP2">0</b></span>
+      </div>
       <div class="barra"><div id="barP2" style="width:0%"></div></div>
     </div>
   </div>
@@ -359,10 +372,10 @@
   <!-- TELA INICIAL -->
   <div id="telaInicio">
     <p>Gotham City. Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> na trama de <b>Batman: Criaturas da Noite</b> (Marie Lu).</p>
-    <p><b>Bruce</b> responde às perguntas sobre o universo <b>Batman e o livro</b>. <b>Selina</b> responde às perguntas sobre <b>Pontuação</b>.</p>
+    <p>Os dois respondem perguntas de <b>Batman/Livro</b> e de <b>Pontuação</b>, alternando a vez a cada pergunta.</p>
     <div class="inputs">
-      <label>Jogador 1 (Batman): <input id="inP1" value="Bruce"></label>
-      <label>Jogador 2 (Pontuação): <input id="inP2" value="Selina"></label>
+      <label>Jogador 1: <input id="inP1" value="Bruce"></label>
+      <label>Jogador 2: <input id="inP2" value="Selina"></label>
     </div>
     <button class="btn btn-center" id="btnIniciar">▶ COMEÇAR A HISTÓRIA</button>
   </div>
@@ -390,9 +403,14 @@ var estado = {
   p2: "Selina",
   ptsP1: 0,
   ptsP2: 0,
+  batP1: 0,
+  batP2: 0,
+  pontP1: 0,
+  pontP2: 0,
   totalPerguntas: 0
 };
 
+// ROTEIRO com textos do livro + perguntas misturadas
 var ROTEIRO = [
   // ================= PRÓLOGO =================
   {
@@ -416,10 +434,9 @@ var ROTEIRO = [
     texto: "A poucos quarteirões dali, num telhado molhado pela garoa, {P1} e {P2} observam as luzes da polícia.\n\n{P1} é Bruce Wayne, 18 anos, herdeiro do império Wayne. Ele conhece aquela mansão, aquele mundo de riqueza que os Nightwalkers juraram destruir.\n\n{P2} é Selina Kyle. Ela analisa o símbolo na parede de longe e percebe que os Nightwalkers estão deixando pistas em forma de sinais de pontuação."
   },
 
-  // ================= CAPÍTULO 1: O ANIVERSÁRIO =================
+  // ================= CAPÍTULO 1 =================
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome verdadeiro do Batman?", opcoes: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], resposta: "Bruce Wayne" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Você vai à escola hoje ___'", opcoes: [".", "?", "!", ","], resposta: "?" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Que dia lindo ___'", opcoes: ["?", "!", ",", ":"], resposta: "!" },
 
   {
     type: "cena",
@@ -428,8 +445,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do carro de Bruce Wayne no livro?", opcoes: ["Aston Martin", "Batmóvel", "Ferrari", "Lamborghini"], resposta: "Aston Martin" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica pergunta?", opcoes: ["?", "!", ".", ","], resposta: "?" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal introduz uma explicação?", opcoes: [":", ";", ",", "?"], resposta: ":" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa: 'Que dia lindo ___'", opcoes: ["?", "!", ",", ":"], resposta: "!" },
 
   {
     type: "cena",
@@ -438,8 +454,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do fundo criado por Martha Wayne?", opcoes: ["Fundo de Proteção Legal de Gotham", "Fundo Wayne", "Fundo de Justiça", "Fundo Gotham"], resposta: "Fundo de Proteção Legal de Gotham" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Comprei maçãs ___ peras e uvas', qual sinal usar?", opcoes: [",", ".", "!", ";"], resposta: "," },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Cuidado ___'?", opcoes: ["!", "?", ".", ","], resposta: "!" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica pergunta?", opcoes: ["?", "!", ".", ","], resposta: "?" },
 
   {
     type: "cena",
@@ -448,10 +463,9 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da mansão de Bruce Wayne?", opcoes: ["Mansão Wayne", "Mansão Stark", "Mansão Xavier", "Mansão Kent"], resposta: "Mansão Wayne" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Ela perguntou ___ \"Você vem?\"'", opcoes: [":", ",", ";", "."], resposta: ":" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei se vou ___ talvez fique'", opcoes: [";", ":", ".", "!"], resposta: ";" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal introduz uma explicação?", opcoes: [":", ";", ",", "?"], resposta: ":" },
 
-  // ================= CAPÍTULO 2: A INVESTIGAÇÃO =================
+  // ================= CAPÍTULO 2 =================
   {
     type: "cena",
     titulo: "Capítulo 2 — A Gangue Nightwalkers",
@@ -459,8 +473,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da gangue do livro?", opcoes: ["Nightwalkers", "Jokers", "Penguins", "Riddlers"], resposta: "Nightwalkers" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal separa orações coordenadas?", opcoes: [";", ",", ":", "!"], resposta: ";" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Que horas são ___', qual sinal usar?", opcoes: ["?", "!", ".", ";"], resposta: "?" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Comprei maçãs ___ peras e uvas', qual sinal usar?", opcoes: [",", ".", "!", ";"], resposta: "," },
 
   {
     type: "cena",
@@ -469,10 +482,9 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é a cidade do Batman?", opcoes: ["Gotham", "Metrópolis", "Central City", "Star City"], resposta: "Gotham" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Cuidado ___'?", opcoes: ["!", "?", ".", ","], resposta: "!" },
 
-  // ================= CAPÍTULO 3: A PRISÃO E MADELEINE =================
+  // ================= CAPÍTULO 3 =================
   {
     type: "cena",
     titulo: "Capítulo 3 — A Garota de Cara de Boneca",
@@ -480,8 +492,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome da garota capturada no prólogo?", opcoes: ["Madeleine Wallace", "Harleen Quinzel", "Barbara Gordon", "Selina Kyle"], resposta: "Madeleine Wallace" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você não devia ter vindo ___'", opcoes: ["!", "?", ",", "."], resposta: "!" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Gotham é nossa ___'", opcoes: [".", "?", "!", ","], resposta: "." },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Ela perguntou ___ \"Você vem?\"'", opcoes: [":", ",", ";", "."], resposta: ":" },
 
   {
     type: "cena",
@@ -490,10 +501,9 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Em que prisão Madeleine Wallace é mantida?", opcoes: ["Arkham", "Blackgate", "Belle Reve", "Rikers"], resposta: "Arkham" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para indicar dúvida ou hesitação?", opcoes: ["Reticências", "Ponto final", "Exclamação", "Dois-pontos"], resposta: "Reticências" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Ele disse ___ \"Vou voltar\"', qual sinal usar?", opcoes: [":", ";", ",", "?"], resposta: ":" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei se vou ___ talvez fique'", opcoes: [";", ":", ".", "!"], resposta: ";" },
 
-  // ================= CAPÍTULO 5-6: BATCAVERNA E LUCIUS =================
+  // ================= CAPÍTULO 5-6 =================
   {
     type: "cena",
     titulo: "Capítulo 5 — Batcaverna",
@@ -501,8 +511,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome do carro de Bruce Wayne no livro?", opcoes: ["Aston Martin", "Batmóvel", "Ferrari", "Lamborghini"], resposta: "Aston Martin" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para encerrar uma frase declarativa?", opcoes: ["Ponto final", "Vírgula", "Interrogação", "Exclamação"], resposta: "Ponto final" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Em 'Gotham ___ cidade sombria', qual sinal separa sujeito e aposto explicativo?", opcoes: [",", ".", "!", ";"], resposta: "," },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal separa orações coordenadas?", opcoes: [";", ",", ":", "!"], resposta: ";" },
 
   {
     type: "cena",
@@ -511,10 +520,9 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o aliado tecnológico de Bruce Wayne na WayneTech?", opcoes: ["Lucius Fox", "Alfred Pennyworth", "James Gordon", "Harvey Dent"], resposta: "Lucius Fox" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal indica fala de personagem em diálogo?", opcoes: ["Travessão", "Vírgula", "Ponto e vírgula", "Aspas"], resposta: "Travessão" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Terminei a lição ___'", opcoes: [".", "?", "!", ","], resposta: "." },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
 
-  // ================= CAPÍTULO 7-8: ALFRED E A VERDADE =================
+  // ================= CAPÍTULO 7-8 =================
   {
     type: "cena",
     titulo: "Capítulo 7 — Alfred Pennyworth",
@@ -522,8 +530,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é o mordomo e guardião de Bruce Wayne?", opcoes: ["Alfred Pennyworth", "Lucius Fox", "James Gordon", "Harvey Dent"], resposta: "Alfred Pennyworth" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O próximo será o prefeito ___'", opcoes: ["!", "?", ",", "."], resposta: "!" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Nós somos ___'", opcoes: [".", "?", "!", ";"], resposta: "." },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
 
   {
     type: "cena",
@@ -532,10 +539,9 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem matou os pais de Bruce Wayne?", opcoes: ["Joe Chill", "Coringa", "Bane", "Charada"], resposta: "Joe Chill" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Gotham precisa de ___'", opcoes: ["!", "?", ".", ","], resposta: "!" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você vai morrer ___'", opcoes: [".", "?", "!", ","], resposta: "." },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você não devia ter vindo ___'", opcoes: ["!", "?", ",", "."], resposta: "!" },
 
-  // ================= CAPÍTULO 9-10: A ARMADILHA =================
+  // ================= CAPÍTULO 9-10 =================
   {
     type: "cena",
     titulo: "Capítulo 9 — Patrulha Noturna",
@@ -543,8 +549,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o nome verdadeiro do Batman?", opcoes: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], resposta: "Bruce Wayne" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'", opcoes: [":", ";", ",", "?"], resposta: ":" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'", opcoes: [",", ".", "!", ":"], resposta: "," },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Gotham é nossa ___'", opcoes: [".", "?", "!", ","], resposta: "." },
 
   {
     type: "cena",
@@ -554,9 +559,8 @@ var ROTEIRO = [
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é o lema dos Nightwalkers no livro?", opcoes: ["Matar os ricos", "Proteger Gotham", "Vingar os pobres", "Justiça para todos"], resposta: "Matar os ricos" },
   { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Não sei ___ talvez eu vá'", opcoes: [",", ";", ":", "!"], resposta: "," },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal fecha uma pergunta retórica?", opcoes: ["?", "!", ".", ";"], resposta: "?" },
 
-  // ================= CAPÍTULO 11: BATALHA FINAL =================
+  // ================= CAPÍTULO 11 =================
   {
     type: "cena",
     titulo: "Capítulo 11 — Batalha Final",
@@ -564,8 +568,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Qual é a cidade em que o Batman atua?", opcoes: ["Gotham", "Nova York", "Londres", "Tóquio"], resposta: "Gotham" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Ela chegou ___ todos aplaudiram'", opcoes: [",", ".", "?", ":"], resposta: "," },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Que susto ___'", opcoes: ["!", "?", ".", ","], resposta: "!" },
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal fecha uma pergunta retórica?", opcoes: ["?", "!", ".", ";"], resposta: "?" },
 
   // ================= EPÍLOGO =================
   {
@@ -575,8 +578,7 @@ var ROTEIRO = [
   },
 
   { type: "quiz", tipo: "🦇 Batman", pergunta: "Quem é a autora do livro 'Batman: Criaturas da Noite'?", opcoes: ["Marie Lu", "J.K. Rowling", "Suzanne Collins", "Veronica Roth"], resposta: "Marie Lu" },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Eles venceram ___ por enquanto'", opcoes: [",", ";", ":", "!"], resposta: "," },
-  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal completa 'Você confia em mim ___'", opcoes: ["?", "!", ".", ";"], resposta: "?" }
+  { type: "quiz", tipo: "✍️ Pontuação", pergunta: "Qual sinal é usado para encerrar uma frase declarativa?", opcoes: ["Ponto final", "Vírgula", "Interrogação", "Exclamação"], resposta: "Ponto final" }
 ];
 
 estado.totalPerguntas = ROTEIRO.filter(function(i){ return i.type === "quiz"; }).length;
@@ -593,12 +595,14 @@ function atualizarHUD() {
   $("nomeP2").textContent = estado.p2;
   $("ptsP1").textContent = estado.ptsP1;
   $("ptsP2").textContent = estado.ptsP2;
+  $("batP1").textContent = estado.batP1;
+  $("batP2").textContent = estado.batP2;
+  $("pontP1").textContent = estado.pontP1;
+  $("pontP2").textContent = estado.pontP2;
 
-  var totalBat = Math.max(1, Math.round(estado.totalPerguntas / 3));
-  var totalPont = Math.max(1, estado.totalPerguntas - totalBat);
-
-  $("barP1").style.width = Math.min(100, (estado.ptsP1 / (totalBat * 15)) * 100) + "%";
-  $("barP2").style.width = Math.min(100, (estado.ptsP2 / (totalPont * 15)) * 100) + "%";
+  var metade = Math.max(1, estado.totalPerguntas / 2);
+  $("barP1").style.width = Math.min(100, (estado.ptsP1 / (metade * 15)) * 100) + "%";
+  $("barP2").style.width = Math.min(100, (estado.ptsP2 / (metade * 15)) * 100) + "%";
 }
 
 function nomes(t) {
@@ -611,8 +615,13 @@ function avancar() {
   renderizar();
 }
 
-function descobrirJogador(item) {
-  return item.tipo.indexOf("Batman") !== -1 ? "p1" : "p2";
+// ALTERNADO: a cada pergunta, troca de jogador (Bruce -> Selina -> Bruce...)
+function descobrirJogador(passo) {
+  var quizzesAntes = 0;
+  for (var i = 0; i < passo - 1; i++) {
+    if (ROTEIRO[i] && ROTEIRO[i].type === "quiz") quizzesAntes++;
+  }
+  return (quizzesAntes % 2 === 0) ? "p1" : "p2";
 }
 
 function renderizar() {
@@ -647,7 +656,7 @@ function renderizar() {
   }
 
   if (item.type === "quiz") {
-    var quem = descobrirJogador(item);
+    var quem = descobrirJogador(estado.passo);
     var jogador = quem === "p1" ? estado.p1 : estado.p2;
 
     $("cardP1").classList.toggle("ativo", quem === "p1");
@@ -697,11 +706,18 @@ function responder(botao, escolhido, item, quem) {
   }
 
   var fb = $("feedbackAtual");
+  var ehBatman = (item.tipo.indexOf("Batman") !== -1);
 
   if (escolhido === item.resposta) {
     estado.score += 15;
     estado.quizAcertos++;
-    if (quem === "p1") estado.ptsP1 += 15; else estado.ptsP2 += 15;
+    if (quem === "p1") {
+      estado.ptsP1 += 15;
+      if (ehBatman) estado.batP1++; else estado.pontP1++;
+    } else {
+      estado.ptsP2 += 15;
+      if (ehBatman) estado.batP2++; else estado.pontP2++;
+    }
     botao.className = "btn btn-green";
     fb.className = "fb ok";
     fb.textContent = "✅ Correto! +15 pontos para " + (quem === "p1" ? estado.p1 : estado.p2);
@@ -731,8 +747,8 @@ function mostrarFim() {
   var html = "<h3>Placar Final</h3>";
   html += "<p>🏆 Pontuação total: <b>" + estado.score + "</b> (" + estado.quizAcertos + " de " + estado.totalPerguntas + " acertos)</p>";
   html += "<hr style='border-color:rgba(255,215,0,0.2);margin:0.5rem 0'>";
-  html += "<p>🦇 <b>" + estado.p1 + " (Batman/Livro):</b> " + estado.ptsP1 + " pts</p>";
-  html += "<p>✍️ <b>" + estado.p2 + " (Pontuação):</b> " + estado.ptsP2 + " pts</p>";
+  html += "<p>🦇 <b>" + estado.p1 + ":</b> " + estado.ptsP1 + " pts (Batman: " + estado.batP1 + " | Pontuação: " + estado.pontP1 + ")</p>";
+  html += "<p>✍️ <b>" + estado.p2 + ":</b> " + estado.ptsP2 + " pts (Batman: " + estado.batP2 + " | Pontuação: " + estado.pontP2 + ")</p>";
 
   $("fimStats").innerHTML = html;
 }
@@ -741,8 +757,9 @@ function iniciar() {
   estado.passo = 1;
   estado.score = 0;
   estado.quizAcertos = 0;
-  estado.ptsP1 = 0;
-  estado.ptsP2 = 0;
+  estado.ptsP1 = 0; estado.ptsP2 = 0;
+  estado.batP1 = 0; estado.batP2 = 0;
+  estado.pontP1 = 0; estado.pontP2 = 0;
   estado.p1 = ($("inP1").value || "Bruce").trim() || "Bruce";
   estado.p2 = ($("inP2").value || "Selina").trim() || "Selina";
 
