@@ -1,8 +1,22 @@
 // ============================================================
-// BATMAN: CRIATURAS DA NOITE — RPG
-// Quiz individual: P1 responde Batman, P2 responde Pontuação
-// Fluxo robusto: fila única de perguntas com jogador marcado
+// BATMAN: CRIATURAS DA NOITE — RPG (versão à prova de falhas)
 // ============================================================
+
+// ============================================================
+// 0. DEBUG VISÍVEL
+// ============================================================
+
+function showError(msg) {
+  var panel = document.getElementById("debug-panel");
+  var text = document.getElementById("debug-text");
+  if (panel) panel.style.display = "block";
+  if (text) text.textContent = msg;
+  console.error("[BATMAN RPG]", msg);
+}
+
+window.onerror = function (msg, url, line) {
+  showError(msg + " (linha " + line + ")");
+};
 
 // ============================================================
 // 1. ESTADO
@@ -15,41 +29,16 @@ function createDefaultGame() {
     lives: 3,
     quizCorrect: 0,
     chaptersDone: 0,
-    p1: {
-      name: "Bruce", house: "Wayne",
-      hp: 100, maxHp: 100, mana: 100, maxMana: 100,
-      xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0, quizCorrect: 0
-    },
-    p2: {
-      name: "Selina", house: "Kyle",
-      hp: 100, maxHp: 100, mana: 100, maxMana: 100,
-      xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0, quizCorrect: 0
-    },
+    p1: { name: "Bruce", house: "Wayne", hp: 100, maxHp: 100, mana: 100, maxMana: 100, xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0 },
+    p2: { name: "Selina", house: "Kyle", hp: 100, maxHp: 100, mana: 100, maxMana: 100, xp: 0, level: 1, bravery: 0, intelligence: 0, empathy: 0 },
     relationship: { friendship: 0, trust: 0, rivalry: 0, affinity: 0 },
     log: []
   };
 }
 
 var game = createDefaultGame();
-
-// Fila única de perguntas: cada item tem { q, player }
-var quizState = {
-  queue: [],
-  index: 0,
-  next: "",
-  timer: null,
-  timeLeft: 20,
-  locked: false,
-  correct: 0,
-  active: false
-};
-
-var voteState = {
-  choices: [],
-  votes: [],
-  currentPlayer: "p1",
-  scene: null
-};
+var quizState = { queue: [], index: 0, next: "", timer: null, timeLeft: 20, locked: false, correct: 0 };
+var voteState = { choices: [], votes: [], currentPlayer: "p1", scene: null };
 
 // ============================================================
 // 2. UTILIDADES
@@ -82,9 +71,7 @@ function updateLog() {
 }
 
 function replaceNames(text) {
-  return String(text)
-    .replace(/\{P1\}/g, game.p1.name)
-    .replace(/\{P2\}/g, game.p2.name);
+  return String(text).replace(/\{P1\}/g, game.p1.name).replace(/\{P2\}/g, game.p2.name);
 }
 
 function renderNarrative(title, text) {
@@ -112,34 +99,29 @@ function updateCharacterUI() {
   setText("p2Name", game.p2.name);
   setText("p1House", game.p1.house);
   setText("p2House", game.p2.house);
-
   setText("p1HpText", game.p1.hp + " / " + game.p1.maxHp);
   setText("p2HpText", game.p2.hp + " / " + game.p2.maxHp);
   setText("p1ManaText", game.p1.mana + " / " + game.p1.maxMana);
   setText("p2ManaText", game.p2.mana + " / " + game.p2.maxMana);
   setText("p1XpText", String(game.p1.xp));
   setText("p2XpText", String(game.p2.xp));
-
   setWidth("p1Hp", game.p1.hp / game.p1.maxHp * 100);
   setWidth("p2Hp", game.p2.hp / game.p2.maxHp * 100);
   setWidth("p1Mana", game.p1.mana / game.p1.maxMana * 100);
   setWidth("p2Mana", game.p2.mana / game.p2.maxMana * 100);
   setWidth("p1Xp", game.p1.xp);
   setWidth("p2Xp", game.p2.xp);
-
   setText("p1Bravery", String(game.p1.bravery));
   setText("p1Intelligence", String(game.p1.intelligence));
   setText("p1Empathy", String(game.p1.empathy));
   setText("p2Bravery", String(game.p2.bravery));
   setText("p2Intelligence", String(game.p2.intelligence));
   setText("p2Empathy", String(game.p2.empathy));
-
   setText("friendship", String(game.relationship.friendship));
   setText("trust", String(game.relationship.trust));
   setText("rivalry", String(game.relationship.rivalry));
   setText("affinity", String(game.relationship.affinity));
   setText("score", String(game.score));
-
   updateTurnIndicator();
   updateActiveCard();
 }
@@ -190,15 +172,14 @@ function changeRelationship(key, amount) {
 }
 
 // ============================================================
-// 5. CENAS (mesmas de antes — resumidas para não repetir)
-// Cada cena tem quizAfter { set, next }
+// 5. CENAS
 // ============================================================
 
 var SCENES = {
   prologo: {
     chapter: "Prólogo", title: "A Fuga",
     art: "linear-gradient(135deg, #1a0a2e, #2d1b4e, #0a0a18)",
-    text: "Gotham City. Noite. A mansão de sir Grant está silenciosa — exceto pelo sangue no chão.\n\nUma garota de cara de boneca, luvas baratas e olhos escuros acaba de matar o milionário. Ela pinta um símbolo vermelho na parede: o emblema dos Nightwalkers. A polícia cerca o quarteirão. Ela foge pelo porão, mas é capturada no gramado.\n\n\"Vocês me pegaram... por enquanto\", ela sorri por trás do cachecol.\n\n{P1} e {P2} testemunham tudo de longe. A gangue Nightwalkers acaba de fazer sua primeira vítima em Gotham.",
+    text: "Gotham City. Noite. A mansão de sir Grant está silenciosa — exceto pelo sangue no chão.\n\nUma garota de cara de boneca, luvas baratas e olhos escuros acaba de matar o milionário. Ela pinta um símbolo vermelho na parede: o emblema dos Nightwalkers.\n\n{P1} e {P2} testemunham tudo de longe. A gangue Nightwalkers acaba de fazer sua primeira vítima em Gotham.",
     quizAfter: { set: "simbolo", next: "telhados" },
     choices: [
       { text: "🦇 {P1}: Seguir a garota pelos telhados", next: "telhados", mode: "p1", effects: { xp: 10, attr: { character: "p1", name: "bravery", amount: 1 } } },
@@ -239,7 +220,7 @@ var SCENES = {
   observar: {
     chapter: "Prólogo", title: "Observando de Cima",
     art: "linear-gradient(135deg, #1a1a0a, #2e2e1a, #0a0a18)",
-    text: "{P1} se agacha no telhado. A garota tira o capuz por um instante. O rosto: jovem, talvez da mesma idade. Cabelo escuro, olhos grandes e cristalinos.\n\nEla olha para cima, como se sentisse a presença de {P1}. Depois desaparece na escuridão.",
+    text: "{P1} se agacha no telhado. A garota tira o capuz por um instante. O rosto: jovem, talvez da mesma idade.\n\nEla olha para cima, como se sentisse a presença de {P1}. Depois desaparece na escuridão.",
     quizAfter: { set: "memoria", next: "desenhar" },
     choices: [
       { text: "📝 Voltar e desenhar o rosto", next: "desenhar", mode: "p1", effects: { xp: 10, attr: { character: "p1", name: "intelligence", amount: 1 } } },
@@ -249,7 +230,7 @@ var SCENES = {
   fotografar: {
     chapter: "Prólogo", title: "Fotografando a Cena",
     art: "linear-gradient(135deg, #1a0a1a, #3e1a3e, #0a0a18)",
-    text: "{P2} tira fotos de cada ângulo. O símbolo na parede é estranho: uma mistura de letras e sinais de pontuação. \"Será que é um código?\"\n\nA polícia está chegando. {P2} precisa sair.",
+    text: "{P2} tira fotos de cada ângulo. O símbolo na parede é estranho: uma mistura de letras e sinais de pontuação.\n\nA polícia está chegando. {P2} precisa sair.",
     quizAfter: { set: "simbolo", next: "fuga_porao" },
     choices: [
       { text: "🏃 Fugir pela janela do porão", next: "fuga_porao", mode: "both", effects: { xp: 10 } },
@@ -259,7 +240,7 @@ var SCENES = {
   pistas: {
     chapter: "Prólogo", title: "Pistas no Corpo",
     art: "linear-gradient(135deg, #2e1a0a, #4e2e1a, #0a0a18)",
-    text: "{P2} examina o corpo. Há uma marca estranha no pulso de sir Grant: um pequeno símbolo gravado, como um ponto de exclamação invertido.\n\nNo bolso, o cartão: \"Gotham precisa de ___\". {P2} guarda tudo.",
+    text: "{P2} examina o corpo. Há uma marca estranha no pulso de sir Grant: um pequeno símbolo gravado.\n\nNo bolso, o cartão: \"Gotham precisa de ___\". {P2} guarda tudo.",
     quizAfter: { set: "memoria", next: "fuga_porao" },
     choices: [
       { text: "🏃 Sair antes que a polícia chegue", next: "fuga_porao", mode: "both", effects: { xp: 10 } },
@@ -269,7 +250,7 @@ var SCENES = {
   fuga_porao: {
     chapter: "Prólogo", title: "Fuga pelo Porão",
     art: "linear-gradient(135deg, #0a1a0a, #1a2e1a, #0a0a18)",
-    text: "Vocês descem até o porão e encontram a janela reprogramada que a Nightwalker usou. As travas estão destravadas.\n\nUm policial vê o movimento. \"Mãos ao alto!\"",
+    text: "Vocês descem até o porão e encontram a janela reprogramada. As travas estão destravadas.\n\nUm policial vê o movimento. \"Mãos ao alto!\"",
     quizAfter: { set: "logica", next: "rendicao" },
     choices: [
       { text: "🏃 Correr para o beco", next: "telhados", mode: "both", effects: { xp: 5 } },
@@ -289,7 +270,7 @@ var SCENES = {
   rendicao: {
     chapter: "Prólogo", title: "Rendição",
     art: "linear-gradient(135deg, #1a1a1a, #2e2e2e, #0a0a18)",
-    text: "Vocês erguem as mãos. \"Sou Bruce Wayne. Não sou o assassino.\" O policial reconhece o rosto. \"Sr. Wayne? O que está fazendo aqui?\"\n\nVocês explicam que ouviram gritos. Ele acredita. Por enquanto.",
+    text: "Vocês erguem as mãos. \"Sou Bruce Wayne. Não sou o assassino.\" O policial reconhece o rosto.\n\nVocês explicam que ouviram gritos. Ele acredita. Por enquanto.",
     quizAfter: { set: "logica", next: "mansao" },
     choices: [
       { text: "🗣️ Contar o que viram", next: "contar_policia", mode: "both", effects: { xp: 10, rel: { trust: 2 } } },
@@ -299,7 +280,7 @@ var SCENES = {
   mansao: {
     chapter: "Cap. 1", title: "Mansão Wayne — Aniversário",
     art: "linear-gradient(135deg, #1a1a2e, #2e2e4e, #0a0a18)",
-    text: "É o aniversário de 18 anos de {P1}. Como sua mãe Martha fazia, {P1} organiza uma festa beneficente no Bellingham Hall. O dinheiro vai para o Fundo de Proteção Legal de Gotham.\n\nAlfred ajusta o colarinho de {P1}. \"O senhor é mesmo filho de Martha, organizando esse evento.\" {P1} fecha os olhos por um instante. \"Obrigado, Alfred.\"\n\nLucius Fox pediu que {P1} levasse o Aston Martin para a imprensa ver. A noite promete.",
+    text: "É o aniversário de 18 anos de {P1}. Como sua mãe Martha fazia, {P1} organiza uma festa beneficente no Bellingham Hall.\n\nAlfred ajusta o colarinho de {P1}. \"O senhor é mesmo filho de Martha, organizando esse evento.\" {P1} fecha os olhos por um instante. \"Obrigado, Alfred.\"",
     quizAfter: { set: "simbolo", next: "festa" },
     choices: [
       { text: "🚗 Dirigir o Aston Martin até a festa", next: "festa", mode: "p1", effects: { xp: 10, attr: { character: "p1", name: "bravery", amount: 1 } } },
@@ -309,7 +290,7 @@ var SCENES = {
   festa: {
     chapter: "Cap. 1", title: "A Festa Beneficente",
     art: "linear-gradient(135deg, #2e1a0a, #4e2e1a, #0a0a18)",
-    text: "O Bellingham Hall está lotado. Paparazzi, empresários, políticos. {P1} sorri para as câmeras. {P2} observa de longe, encostada numa coluna.\n\nDe repente, um grito. Uma mulher aponta para a janela. Lá fora, um símbolo vermelho brilha no céu: o emblema dos Nightwalkers.\n\nA festa entra em pânico. {P1} e {P2} trocam um olhar. Eles estão aqui.",
+    text: "O Bellingham Hall está lotado. {P1} sorri para as câmeras. {P2} observa de longe.\n\nDe repente, um grito. Lá fora, um símbolo vermelho brilha no céu: o emblema dos Nightwalkers.\n\nA festa entra em pânico. {P1} e {P2} trocam um olhar. Eles estão aqui.",
     quizAfter: { set: "estrategia", next: "patrulha" },
     choices: [
       { text: "🦇 {P1}: Sair discretamente e investigar", next: "patrulha", mode: "p1", effects: { xp: 15, attr: { character: "p1", name: "bravery", amount: 2 } } },
@@ -319,7 +300,7 @@ var SCENES = {
   simbolo_ceu: {
     chapter: "Cap. 1", title: "O Símbolo no Céu",
     art: "linear-gradient(135deg, #1a0a2e, #2e1a4e, #0a0a18)",
-    text: "{P2} olha para o símbolo. Não é só um emblema: é uma sequência de sinais de pontuação. Ponto, vírgula, interrogação. Um código.\n\n\"Eles estão deixando mensagens\", {P2} sussurra. \"Cada assassinato é uma frase. E nós precisamos completar.\"",
+    text: "{P2} olha para o símbolo. Não é só um emblema: é uma sequência de sinais de pontuação.\n\n\"Eles estão deixando mensagens\", {P2} sussurra. \"Cada assassinato é uma frase. E nós precisamos completar.\"",
     quizAfter: { set: "simbolo", next: "batcaverna" },
     choices: [
       { text: "🦇 Seguir para a Batcaverna", next: "batcaverna", mode: "both", effects: { xp: 10 } },
@@ -329,7 +310,7 @@ var SCENES = {
   hackear: {
     chapter: "Cap. 2", title: "Hackeando a Polícia",
     art: "linear-gradient(135deg, #0a1a1a, #1a2e2e, #0a0a18)",
-    text: "{P1} invade os registros do GCPD. Há três casos de assassinatos ligados aos Nightwalkers. Todos tinham algo em comum: as vítimas eram ricas, e todas receberam uma carta com uma frase incompleta antes de morrer.\n\n\"Gotham precisa de ___\", \"Você vai morrer ___\", \"Nós somos ___\". Cada lacuna é um sinal de pontuação.",
+    text: "{P1} invade os registros do GCPD. Há três casos de assassinatos ligados aos Nightwalkers.\n\n\"Gotham precisa de ___\", \"Você vai morrer ___\", \"Nós somos ___\". Cada lacuna é um sinal de pontuação.",
     quizAfter: { set: "deducao", next: "cartas" },
     choices: [
       { text: "📄 Ler as cartas", next: "cartas", mode: "both", effects: { xp: 10 } },
@@ -339,7 +320,7 @@ var SCENES = {
   cartas: {
     chapter: "Cap. 2", title: "As Cartas",
     art: "linear-gradient(135deg, #1a0a0a, #2e1a1a, #0a0a18)",
-    text: "As cartas têm frases incompletas. {P1} e {P2} percebem: cada lacuna é um sinal de pontuação. É um código que os Nightwalkers usam para se comunicar.\n\n\"Eles estão nos testando\", diz {P2}. \"Cada assassinato é uma pergunta. E nós precisamos responder.\"",
+    text: "As cartas têm frases incompletas. Cada lacuna é um sinal de pontuação. É um código.\n\n\"Eles estão nos testando\", diz {P2}.",
     quizAfter: { set: "simbolo", next: "lucius" },
     choices: [
       { text: "🦇 Ir para a Batcaverna", next: "batcaverna", mode: "both", effects: { xp: 10 } },
@@ -349,7 +330,7 @@ var SCENES = {
   lucius: {
     chapter: "Cap. 3", title: "Lucius Fox",
     art: "linear-gradient(135deg, #1a1a0a, #2e2e1a, #0a0a18)",
-    text: "Lucius Fox atende com sua voz calma. \"Bruce, são 3 da manhã.\" \"Lucius, preciso de acesso aos arquivos da WayneTech sobre os Nightwalkers.\"\n\nEle suspira. \"Você sabe que isso é ilegal, certo?\" \"Eu sei.\" \"Então vou fingir que não ouvi. Os arquivos estão no seu terminal.\"",
+    text: "Lucius Fox atende. \"Bruce, são 3 da manhã.\" \"Preciso de acesso aos arquivos da WayneTech.\"\n\nEle suspira. \"Você sabe que isso é ilegal, certo?\" \"Eu sei.\" \"Então vou fingir que não ouvi.\"",
     quizAfter: { set: "estrategia", next: "arquivos" },
     choices: [
       { text: "💻 Pedir os arquivos", next: "arquivos", mode: "p1", effects: { xp: 15, attr: { character: "p1", name: "intelligence", amount: 1 } } },
@@ -359,7 +340,7 @@ var SCENES = {
   arquivos: {
     chapter: "Cap. 3", title: "Arquivos da WayneTech",
     art: "linear-gradient(135deg, #0a0a1e, #1e1e3e, #0a0a18)",
-    text: "Lucius envia os arquivos. Há um padrão: todos os Nightwalkers foram funcionários da WayneTech antes de serem demitidos.\n\nAlguém os recrutou por dentro. Alguém com acesso à empresa. {P1} sente um arrepio.",
+    text: "Lucius envia os arquivos. Todos os Nightwalkers foram funcionários da WayneTech antes de serem demitidos.\n\nAlguém os recrutou por dentro. {P1} sente um arrepio.",
     quizAfter: { set: "deducao", next: "dialogo_selina" },
     choices: [
       { text: "🦇 Investigar a WayneTech", next: "batcaverna", mode: "both", effects: { xp: 15 } },
@@ -369,7 +350,7 @@ var SCENES = {
   dialogo_selina: {
     chapter: "Cap. 3", title: "Conversa com {P2}",
     art: "linear-gradient(135deg, #0a1a2e, #1a2e4e, #0a0a18)",
-    text: "\"Os Nightwalkers foram demitidos da WayneTech\", {P1} diz. {P2} franze a testa. \"Isso significa que alguém de dentro está por trás.\"\n\n\"Ou alguém que conhece a empresa por dentro.\" {P2} olha para {P1}. \"Você confia em mim?\" \"Estou começando a confiar.\"",
+    text: "\"Os Nightwalkers foram demitidos da WayneTech\", {P1} diz. {P2} franze a testa.\n\n\"Você confia em mim?\" pergunta {P2}. \"Estou começando a confiar.\"",
     quizAfter: { set: "memoria", next: "batcaverna" },
     choices: [
       { text: "🤝 Apertar a mão de {P2}", next: "batcaverna", mode: "both", effects: { xp: 10, rel: { friendship: 2, trust: 2, affinity: 1 } } },
@@ -379,7 +360,7 @@ var SCENES = {
   batcaverna: {
     chapter: "Cap. 6", title: "Batcaverna",
     art: "linear-gradient(135deg, #0a0a1e, #1e1e3e, #0a0a18)",
-    text: "A Batcaverna é um labirinto de luzes azuis e telas. {P1} se senta na cadeira central. O supercomputador analisa os dados.\n\n\"Bruce, o símbolo é um código de pontuação. Cada sinal representa uma pista. Os Nightwalkers estão deixando mensagens para você.\"\n\n{P2} observa tudo, impressionada. \"Você realmente é o Batman.\"",
+    text: "A Batcaverna é um labirinto de luzes azuis e telas. {P1} se senta na cadeira central.\n\n\"Bruce, o símbolo é um código de pontuação. Os Nightwalkers estão deixando mensagens para você.\"\n\n{P2} observa tudo. \"Você realmente é o Batman.\"",
     quizAfter: { set: "simbolo", next: "patrulha" },
     choices: [
       { text: "🦇 Testar o traje e sair para patrulhar", next: "patrulha", mode: "p1", effects: { xp: 15, attr: { character: "p1", name: "bravery", amount: 2 } } },
@@ -389,7 +370,7 @@ var SCENES = {
   explicar_selina: {
     chapter: "Cap. 6", title: "Explicando para {P2}",
     art: "linear-gradient(135deg, #0a0a1e, #1e1e3e, #0a0a18)",
-    text: "\"Eu sou o Batman\", {P1} diz. {P2} não parece surpresa. \"Eu já sabia. O carro, a mansão, o jeito que você anda pelos telhados.\"\n\n\"E você? Quem é você?\" {P2} sorri. \"Selina Kyle. Ladra. Mas hoje, aliada.\"",
+    text: "\"Eu sou o Batman\", {P1} diz. {P2} não parece surpresa. \"Eu já sabia.\"\n\n\"E você? Quem é você?\" {P2} sorri. \"Selina Kyle. Ladra. Mas hoje, aliada.\"",
     quizAfter: { set: "estrategia", next: "patrulha" },
     choices: [
       { text: "🤝 Aceitar a aliança", next: "patrulha", mode: "both", effects: { xp: 15, rel: { friendship: 2, trust: 2, affinity: 2 } } },
@@ -399,7 +380,7 @@ var SCENES = {
   patrulha: {
     chapter: "Cap. 11", title: "Patrulha Noturna",
     art: "linear-gradient(135deg, #0a0a2e, #1a1a4e, #0a0a18)",
-    text: "{P1} veste o traje. A capa se abre como asas. Gotham está escura e úmida. Nos telhados, uma luz vermelha piscando: o símbolo dos Nightwalkers.\n\nÉ um convite. Ou uma armadilha. {P2} aparece ao lado. \"Vamos juntos?\"",
+    text: "{P1} veste o traje. A capa se abre como asas. Gotham está escura e úmida.\n\nNos telhados, uma luz vermelha piscando: o símbolo dos Nightwalkers. É um convite. Ou uma armadilha. {P2} aparece ao lado. \"Vamos juntos?\"",
     quizAfter: { set: "estrategia", next: "armadilha" },
     choices: [
       { text: "🦇 Seguir o símbolo", next: "armadilha", mode: "p1", effects: { xp: 15, attr: { character: "p1", name: "bravery", amount: 2 } } },
@@ -409,7 +390,7 @@ var SCENES = {
   observar_patrulha: {
     chapter: "Cap. 11", title: "Observando",
     art: "linear-gradient(135deg, #0a0a1e, #1e1e3e, #0a0a18)",
-    text: "{P1} observa de longe. Há guardas armados. Não é uma armadilha simples. É uma emboscada.\n\n{P2} aponta para uma entrada lateral. \"Podemos entrar por ali.\" {P1} acena. \"Boa ideia.\"",
+    text: "{P1} observa de longe. Há guardas armados. Não é uma armadilha simples. É uma emboscada.\n\n{P2} aponta para uma entrada lateral. \"Podemos entrar por ali.\"",
     quizAfter: { set: "memoria", next: "armadilha" },
     choices: [
       { text: "🦇 Atacar de surpresa", next: "armadilha", mode: "p1", effects: { xp: 15, attr: { character: "p1", name: "bravery", amount: 2 } } },
@@ -419,7 +400,7 @@ var SCENES = {
   armadilha: {
     chapter: "Cap. 16", title: "A Armadilha",
     art: "linear-gradient(135deg, #2e0a0a, #4e1a1a, #0a0a18)",
-    text: "Vocês seguem o símbolo vermelho até uma fábrica abandonada. Lá dentro, dezenas de Nightwalkers estão reunidos. No centro, uma figura mascarada.\n\n\"Bruce Wayne. Que honra.\" A voz é familiar. \"Você não devia ter vindo sozinho.\"\n\nA figura tira a máscara. É alguém que {P1} conhece. Alguém da WayneTech.",
+    text: "Vocês seguem o símbolo vermelho até uma fábrica abandonada. Dezenas de Nightwalkers estão reunidos. No centro, uma figura mascarada.\n\n\"Bruce Wayne. Que honra.\" A voz é familiar. \"Você não devia ter vindo sozinho.\"\n\nA figura tira a máscara. É alguém que {P1} conhece. Alguém da WayneTech.",
     quizAfter: { set: "final", next: "final_luta" },
     choices: [
       { text: "🦇 Lutar contra todos", next: "final_luta", mode: "p1", effects: { xp: 20, attr: { character: "p1", name: "bravery", amount: 3 } } },
@@ -477,7 +458,7 @@ var SCENES = {
   luta: {
     chapter: "Prólogo", title: "Luta no Beco",
     art: "linear-gradient(135deg, #2e0a0a, #4e1a1a, #0a0a18)",
-    text: "{P1} bloqueia a facada com o antebraço. A garota é ágil, mas {P1} é treinado. Em três movimentos, ela está no chão.\n\n\"Quem é você?\" ela ri. \"Você vai descobrir. Todos vocês vão.\" Ela dispara uma granada de fumaça e some.",
+    text: "{P1} bloqueia a facada com o antebraço. A garota é ágil, mas {P1} é treinado. Em três movimentos, ela está no chão.\n\n\"Quem é você?\" ela ri. \"Você vai descobrir.\" Ela dispara uma granada de fumaça e some.",
     quizAfter: { set: "memoria", next: "pistas_beco" },
     choices: [
       { text: "🦇 Perseguir na fumaça", next: "telhados", mode: "p1", effects: { xp: 10 } },
@@ -487,7 +468,7 @@ var SCENES = {
   conversa: {
     chapter: "Prólogo", title: "Conversa no Beco",
     art: "linear-gradient(135deg, #0a1a2e, #1a2e4e, #0a0a18)",
-    text: "\"Eu não sou seu inimigo\", diz {P1}. \"Os Nightwalkers matam ricos. Eu sou rico. Mas também sou de Gotham.\"\n\nEla hesita. \"Você não entende. Eles não matam por dinheiro. Eles matam por justiça.\" \"Justiça não é assassinato.\" Ela abaixa a faca.",
+    text: "\"Eu não sou seu inimigo\", diz {P1}. \"Os Nightwalkers matam ricos. Eu sou rico. Mas também sou de Gotham.\"\n\nEla hesita. \"Eles não matam por dinheiro. Eles matam por justiça.\" \"Justiça não é assassinato.\" Ela abaixa a faca.",
     quizAfter: { set: "estrategia", next: "dialogo" },
     choices: [
       { text: "💬 Continuar o diálogo", next: "dialogo", mode: "both", effects: { xp: 15, rel: { trust: 2, affinity: 1 } } },
@@ -515,7 +496,7 @@ var SCENES = {
 };
 
 // ============================================================
-// 6. QUIZ — 1 BATMAN + 2 PONTUAÇÃO
+// 6. QUIZ SETS
 // ============================================================
 
 var QUIZ_SETS = {
@@ -563,8 +544,10 @@ function showScreen(id) {
 }
 
 function startGame() {
-  var n1 = getElement("inputP1").value.trim() || "Bruce";
-  var n2 = getElement("inputP2").value.trim() || "Selina";
+  var n1El = getElement("inputP1");
+  var n2El = getElement("inputP2");
+  var n1 = (n1El && n1El.value.trim()) || "Bruce";
+  var n2 = (n2El && n2El.value.trim()) || "Selina";
 
   game = createDefaultGame();
   game.p1.name = n1;
@@ -577,7 +560,7 @@ function startGame() {
 
 function renderScene(sceneId) {
   var scene = SCENES[sceneId];
-  if (!scene) { addLog("Cena não encontrada: " + sceneId); return; }
+  if (!scene) { showError("Cena não encontrada: " + sceneId); return; }
 
   if (scene.isEnding) return endGame(scene.endingType);
 
@@ -588,6 +571,7 @@ function renderScene(sceneId) {
   renderNarrative(scene.title, scene.text);
 
   var choicesEl = getElement("choices");
+  if (!choicesEl) { showError("Elemento #choices não encontrado"); return; }
   choicesEl.innerHTML = "";
 
   scene.choices.forEach(function (choice) {
@@ -632,10 +616,10 @@ function renderVote() {
     game[voteState.currentPlayer === "p1" ? "p2" : "p1"].name + ".");
 
   var optsEl = getElement("vote-options");
+  if (!optsEl) return;
   optsEl.innerHTML = "";
   var fb = getElement("vote-feedback");
-  fb.textContent = "";
-  fb.className = "vote-feedback";
+  if (fb) { fb.textContent = ""; fb.className = "vote-feedback"; }
 
   voteState.choices.forEach(function (choice, idx) {
     var btn = document.createElement("button");
@@ -658,7 +642,7 @@ function resolveVotes() {
   var v1 = voteState.votes.find(function (v) { return v.player === "p1"; });
   var v2 = voteState.votes.find(function (v) { return v.player === "p2"; });
 
-  if (v1.choiceIndex === v2.choiceIndex) {
+  if (v1 && v2 && v1.choiceIndex === v2.choiceIndex) {
     var chosen = voteState.choices[v1.choiceIndex];
     addLog("Votação conjunta: unânime — " + replaceNames(chosen.text));
     applyChoice(chosen, voteState.scene);
@@ -674,6 +658,7 @@ function startTieBreak() {
   setText("tie-text", "Vocês votaram em opções diferentes. Para desempatar, escolham juntos:");
 
   var optsEl = getElement("tie-options");
+  if (!optsEl) return;
   optsEl.innerHTML = "";
 
   voteState.votes.forEach(function (vote) {
@@ -700,7 +685,7 @@ function startTieBreak() {
 }
 
 // ============================================================
-// 9. APLICAR ESCOLHA + QUIZ
+// 9. APLICAR ESCOLHA
 // ============================================================
 
 function applyChoice(choice, scene) {
@@ -732,18 +717,16 @@ function applyChoice(choice, scene) {
 }
 
 // ============================================================
-// 10. QUIZ INDIVIDUAL — fila única com jogador marcado
-// P1 responde Batman, P2 responde Pontuação
+// 10. QUIZ INDIVIDUAL
 // ============================================================
 
 function startQuiz(setName, nextScene) {
   var set = QUIZ_SETS[setName];
-  if (!set) return renderScene(nextScene);
+  if (!set) { renderScene(nextScene); return; }
 
   var batmanQs = set.filter(function (q) { return q.type === "batman"; });
   var pontuacaoQs = set.filter(function (q) { return q.type === "pontuacao"; });
 
-  // Monta fila: primeiro Batman (P1), depois Pontuação (P2)
   var queue = [];
   batmanQs.forEach(function (q) { queue.push({ q: q, player: "p1" }); });
   pontuacaoQs.forEach(function (q) { queue.push({ q: q, player: "p2" }); });
@@ -752,7 +735,6 @@ function startQuiz(setName, nextScene) {
   quizState.index = 0;
   quizState.next = nextScene;
   quizState.correct = 0;
-  quizState.active = true;
 
   showScreen("quiz-screen");
   renderQuizQuestion();
@@ -774,11 +756,11 @@ function renderQuizQuestion() {
   setText("quiz-question", replaceNames(q.q));
 
   var fb = getElement("quiz-feedback");
-  fb.textContent = "";
-  fb.className = "quiz-feedback";
+  if (fb) { fb.textContent = ""; fb.className = "quiz-feedback"; }
   setText("quiz-timer", quizState.timeLeft);
 
   var opts = getElement("quiz-options");
+  if (!opts) { showError("Elemento #quiz-options não encontrado"); return; }
   opts.innerHTML = "";
 
   var shuffled = q.options.slice().sort(function () { return Math.random() - 0.5; });
@@ -815,19 +797,19 @@ function handleQuizAnswer(btn, choice, q, playerId) {
     game.score += 15;
     game.quizCorrect++;
     quizState.correct++;
-    player.quizCorrect++;
     btn.classList.add("correct");
-    fb.textContent = "✅ Correto! +15 pontos para " + player.name;
-    fb.className = "quiz-feedback ok";
+    if (fb) { fb.textContent = "✅ Correto! +15 pontos para " + player.name; fb.className = "quiz-feedback ok"; }
     gainXp(player, 10);
   } else {
     game.lives--;
     btn.classList.add("wrong");
-    Array.prototype.forEach.call(getElement("quiz-options").children, function (b) {
-      if (b.textContent === q.answer) b.classList.add("correct");
-    });
-    fb.textContent = "❌ Errado! A resposta era \"" + q.answer + "\"";
-    fb.className = "quiz-feedback err";
+    var opts = getElement("quiz-options");
+    if (opts) {
+      Array.prototype.forEach.call(opts.children, function (b) {
+        if (b.textContent === q.answer) b.classList.add("correct");
+      });
+    }
+    if (fb) { fb.textContent = "❌ Errado! A resposta era \"" + q.answer + "\""; fb.className = "quiz-feedback err"; }
   }
 
   updateCharacterUI();
@@ -849,13 +831,15 @@ function handleQuizTimeout(q, playerId) {
   game.lives--;
   updateCharacterUI();
 
-  Array.prototype.forEach.call(getElement("quiz-options").children, function (b) {
-    if (b.textContent === q.answer) b.classList.add("correct");
-  });
+  var opts = getElement("quiz-options");
+  if (opts) {
+    Array.prototype.forEach.call(opts.children, function (b) {
+      if (b.textContent === q.answer) b.classList.add("correct");
+    });
+  }
 
   var fb = getElement("quiz-feedback");
-  fb.textContent = "⏰ Tempo esgotado! A resposta era \"" + q.answer + "\"";
-  fb.className = "quiz-feedback err";
+  if (fb) { fb.textContent = "⏰ Tempo esgotado! A resposta era \"" + q.answer + "\""; fb.className = "quiz-feedback err"; }
 
   if (game.lives <= 0) {
     setTimeout(function () { endGame("lose"); }, 1200);
@@ -870,16 +854,17 @@ function handleQuizTimeout(q, playerId) {
 
 function finishQuiz() {
   clearInterval(quizState.timer);
-  quizState.active = false;
-
   addLog("Quiz concluído: " + quizState.correct + " acerto(s).");
   game.score += quizState.correct * 5;
   updateCharacterUI();
 
-  // Próxima cena
   var next = quizState.next;
   quizState.next = "";
-  renderScene(next);
+  if (next) {
+    renderScene(next);
+  } else {
+    showError("quizState.next vazio — não sei para onde ir");
+  }
 }
 
 // ============================================================
@@ -888,7 +873,6 @@ function finishQuiz() {
 
 function endGame(type) {
   clearInterval(quizState.timer);
-  quizState.active = false;
   showScreen("end-screen");
 
   setText("final-score", String(game.score));
@@ -898,29 +882,33 @@ function endGame(type) {
 
   if (type === "lose") {
     setText("end-title", "💀 GOTHAM PERDIDA");
-    setText("end-text", "As Nightwalkers venceram. Mas Bruce Wayne nunca desiste. Tente novamente e mude o destino de Gotham.");
+    setText("end-text", "As Nightwalkers venceram. Mas Bruce Wayne nunca desiste. Tente novamente.");
   } else if (type === "win") {
     setText("end-title", "🦇 VITÓRIA EM GOTHAM");
-    setText("end-text", "Vocês derrotaram os Nightwalkers e salvaram Gotham. Bruce Wayne provou que a mente é a maior arma. Parabéns!");
+    setText("end-text", "Vocês derrotaram os Nightwalkers e salvaram Gotham. Parabéns!");
   } else {
     setText("end-title", "🌃 A VERDADE REVELADA");
-    setText("end-text", "Vocês descobriram a verdade por trás dos Nightwalkers. Gotham ainda precisa de vocês. A luta continua.");
+    setText("end-text", "Vocês descobriram a verdade. Gotham ainda precisa de vocês.");
   }
 }
 
 // ============================================================
-// 12. INIT
+// 12. INIT — roda só quando o DOM estiver pronto
 // ============================================================
 
-function init() {
+document.addEventListener("DOMContentLoaded", function () {
   updateCharacterUI();
   updateLog();
 
   var startBtn = getElement("start-btn");
-  if (startBtn) startBtn.addEventListener("click", startGame);
+  if (startBtn) {
+    startBtn.addEventListener("click", startGame);
+  } else {
+    showError("Botão #start-btn não encontrado");
+  }
 
   var restartBtn = getElement("restart-btn");
-  if (restartBtn) restartBtn.addEventListener("click", startGame);
-}
-
-init();
+  if (restartBtn) {
+    restartBtn.addEventListener("click", startGame);
+  }
+});
