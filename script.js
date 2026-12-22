@@ -1,9 +1,5 @@
 // ============================================================
-// BATMAN: CRIATURAS DA NOITE — RPG (versão à prova de falhas)
-// ============================================================
-
-// ============================================================
-// 0. DEBUG VISÍVEL
+// BATMAN: CRIATURAS DA NOITE — RPG
 // ============================================================
 
 function showError(msg) {
@@ -17,10 +13,6 @@ function showError(msg) {
 window.onerror = function (msg, url, line) {
   showError(msg + " (linha " + line + ")");
 };
-
-// ============================================================
-// 1. ESTADO
-// ============================================================
 
 function createDefaultGame() {
   return {
@@ -40,10 +32,6 @@ var game = createDefaultGame();
 var quizState = { queue: [], index: 0, next: "", timer: null, timeLeft: 20, locked: false, correct: 0 };
 var voteState = { choices: [], votes: [], currentPlayer: "p1", scene: null };
 
-// ============================================================
-// 2. UTILIDADES
-// ============================================================
-
 function getElement(id) { return document.getElementById(id); }
 function setText(id, text) { var el = getElement(id); if (el) el.textContent = text; }
 function setWidth(id, value) {
@@ -51,7 +39,6 @@ function setWidth(id, value) {
   var n = Number(value); if (isNaN(n)) n = 0;
   el.style.width = Math.max(0, Math.min(100, n)) + "%";
 }
-function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 function addLog(text) {
   game.log.push(String(text));
@@ -89,10 +76,6 @@ function renderNarrative(title, text) {
     scene.appendChild(p);
   }
 }
-
-// ============================================================
-// 3. UI
-// ============================================================
 
 function updateCharacterUI() {
   setText("p1Name", game.p1.name);
@@ -142,10 +125,6 @@ function updateActiveCard() {
   else if (game.turnMode === "p2") c2.classList.add("active-turn");
 }
 
-// ============================================================
-// 4. ATRIBUTOS
-// ============================================================
-
 function gainXp(character, amount) {
   if (!amount) return;
   character.xp += amount;
@@ -170,10 +149,6 @@ function changeRelationship(key, amount) {
   game.relationship[key] = Math.max(0, game.relationship[key] + amount);
   updateCharacterUI();
 }
-
-// ============================================================
-// 5. CENAS
-// ============================================================
 
 var SCENES = {
   prologo: {
@@ -495,10 +470,6 @@ var SCENES = {
   }
 };
 
-// ============================================================
-// 6. QUIZ SETS
-// ============================================================
-
 var QUIZ_SETS = {
   logica: [
     { type: "batman", q: "Qual é o nome verdadeiro do Batman?", options: ["Bruce Wayne", "Clark Kent", "Dick Grayson", "Barry Allen"], answer: "Bruce Wayne" },
@@ -532,10 +503,6 @@ var QUIZ_SETS = {
   ]
 };
 
-// ============================================================
-// 7. FLUXO
-// ============================================================
-
 function showScreen(id) {
   var screens = document.querySelectorAll(".screen");
   for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
@@ -561,7 +528,6 @@ function startGame() {
 function renderScene(sceneId) {
   var scene = SCENES[sceneId];
   if (!scene) { showError("Cena não encontrada: " + sceneId); return; }
-
   if (scene.isEnding) return endGame(scene.endingType);
 
   setText("chapterTag", scene.chapter || "História");
@@ -571,7 +537,7 @@ function renderScene(sceneId) {
   renderNarrative(scene.title, scene.text);
 
   var choicesEl = getElement("choices");
-  if (!choicesEl) { showError("Elemento #choices não encontrado"); return; }
+  if (!choicesEl) return;
   choicesEl.innerHTML = "";
 
   scene.choices.forEach(function (choice) {
@@ -591,15 +557,9 @@ function renderScene(sceneId) {
   updateCharacterUI();
 }
 
-// ============================================================
-// 8. VOTAÇÃO + DESEMPATE
-// ============================================================
-
 function startVoting(scene, firstChoice) {
   voteState.choices = scene.choices.filter(function (c) { return c.mode === "both"; });
-  if (voteState.choices.length <= 1) {
-    return applyChoice(firstChoice, scene);
-  }
+  if (voteState.choices.length <= 1) return applyChoice(firstChoice, scene);
 
   voteState.choices = voteState.choices.slice().sort(function () { return Math.random() - 0.5; });
   voteState.votes = [];
@@ -618,8 +578,6 @@ function renderVote() {
   var optsEl = getElement("vote-options");
   if (!optsEl) return;
   optsEl.innerHTML = "";
-  var fb = getElement("vote-feedback");
-  if (fb) { fb.textContent = ""; fb.className = "vote-feedback"; }
 
   voteState.choices.forEach(function (choice, idx) {
     var btn = document.createElement("button");
@@ -684,10 +642,6 @@ function startTieBreak() {
   optsEl.appendChild(randomBtn);
 }
 
-// ============================================================
-// 9. APLICAR ESCOLHA
-// ============================================================
-
 function applyChoice(choice, scene) {
   game.chaptersDone++;
   game.score += 5;
@@ -715,10 +669,6 @@ function applyChoice(choice, scene) {
     renderScene(choice.next);
   }
 }
-
-// ============================================================
-// 10. QUIZ INDIVIDUAL
-// ============================================================
 
 function startQuiz(setName, nextScene) {
   var set = QUIZ_SETS[setName];
@@ -760,7 +710,7 @@ function renderQuizQuestion() {
   setText("quiz-timer", quizState.timeLeft);
 
   var opts = getElement("quiz-options");
-  if (!opts) { showError("Elemento #quiz-options não encontrado"); return; }
+  if (!opts) return;
   opts.innerHTML = "";
 
   var shuffled = q.options.slice().sort(function () { return Math.random() - 0.5; });
@@ -860,16 +810,9 @@ function finishQuiz() {
 
   var next = quizState.next;
   quizState.next = "";
-  if (next) {
-    renderScene(next);
-  } else {
-    showError("quizState.next vazio — não sei para onde ir");
-  }
+  if (next) renderScene(next);
+  else showError("quizState.next vazio");
 }
-
-// ============================================================
-// 11. FIM DE JOGO
-// ============================================================
 
 function endGame(type) {
   clearInterval(quizState.timer);
@@ -892,23 +835,13 @@ function endGame(type) {
   }
 }
 
-// ============================================================
-// 12. INIT — roda só quando o DOM estiver pronto
-// ============================================================
-
 document.addEventListener("DOMContentLoaded", function () {
   updateCharacterUI();
   updateLog();
 
   var startBtn = getElement("start-btn");
-  if (startBtn) {
-    startBtn.addEventListener("click", startGame);
-  } else {
-    showError("Botão #start-btn não encontrado");
-  }
+  if (startBtn) startBtn.addEventListener("click", startGame);
 
   var restartBtn = getElement("restart-btn");
-  if (restartBtn) {
-    restartBtn.addEventListener("click", startGame);
-  }
+  if (restartBtn) restartBtn.addEventListener("click", startGame);
 });
