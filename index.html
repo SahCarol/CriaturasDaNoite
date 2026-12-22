@@ -19,9 +19,9 @@
       </div>
     </header>
 
-    <!-- HUD DOS PERSONAGENS -->
+    <!-- HUD -->
     <section class="characters-hud">
-      <div class="char-card">
+      <div class="char-card" id="cardP1">
         <div class="char-header">
           <span class="char-name" id="p1Name">Bruce</span>
           <span class="char-house" id="p1House">Wayne</span>
@@ -36,7 +36,7 @@
         </div>
       </div>
 
-      <div class="char-card">
+      <div class="char-card" id="cardP2">
         <div class="char-header">
           <span class="char-name" id="p2Name">Selina</span>
           <span class="char-house" id="p2House">Kyle</span>
@@ -52,7 +52,7 @@
       </div>
     </section>
 
-    <!-- RELACIONAMENTO + PONTOS -->
+    <!-- RELACIONAMENTO -->
     <section class="relationship-bar">
       <span>🤝 Amizade <b id="friendship">0</b></span>
       <span>🛡️ Confiança <b id="trust">0</b></span>
@@ -73,8 +73,9 @@
         símbolos de pontuação nas cenas do crime.
       </p>
       <p class="intro-small">
-        🎮 RPG de estudos com atributos, relacionamento e <strong>quizzes</strong> integrados à história.
-        Cada quiz tem <strong>1 pergunta sobre Batman + 2 sobre pontuação</strong>.
+        🎮 RPG de estudos com atributos, relacionamento e <strong>quizzes obrigatórios</strong>
+        entre capítulos. Cada jogador responde <strong>as suas próprias perguntas de pontuação</strong>.
+        Quando a decisão for conjunta e houver empate, entra um <strong>desempate</strong>.
         A narrativa segue o resumo do livro de Marie Lu. <strong>Nada é salvo</strong> — recarregar a página reinicia tudo.
       </p>
       <div class="name-inputs">
@@ -90,15 +91,46 @@
       <div id="choices" class="choices"></div>
     </section>
 
+    <!-- TELA DE QUIZ (individual por jogador) -->
     <section id="quiz-screen" class="screen">
       <div class="quiz-header">
-        <span class="quiz-badge">🧠 QUIZ</span>
+        <span class="quiz-badge">🧠 QUIZ OBRIGATÓRIO</span>
         <span class="quiz-timer">⏱️ <span id="quiz-timer">20</span>s</span>
       </div>
+      <div class="quiz-player" id="quiz-player">Vez de Bruce</div>
       <div class="quiz-progress" id="quiz-progress">Pergunta 1 de 3</div>
       <p id="quiz-question" class="quiz-question"></p>
       <div id="quiz-options" class="quiz-options"></div>
       <div id="quiz-feedback" class="quiz-feedback"></div>
+    </section>
+
+    <!-- TELA DE TRANSIÇÃO ENTRE JOGADORES -->
+    <section id="handoff-screen" class="screen">
+      <div class="handoff-icon">🤝</div>
+      <h2 id="handoff-title">Passe o controle</h2>
+      <p id="handoff-text">Agora é a vez de Selina responder.</p>
+      <button id="handoff-btn" class="btn-primary">▶ CONTINUAR</button>
+    </section>
+
+    <!-- TELA DE VOTAÇÃO -->
+    <section id="vote-screen" class="screen">
+      <div class="vote-header">
+        <span class="vote-badge">🗳️ VOTAÇÃO CONJUNTA</span>
+      </div>
+      <h2 id="vote-title">Decisão conjunta</h2>
+      <p id="vote-text">Cada jogador vota em uma opção. Se empatar, entra o desempate.</p>
+      <div id="vote-options" class="vote-options"></div>
+      <div id="vote-feedback" class="vote-feedback"></div>
+    </section>
+
+    <!-- TELA DE DESEMPATE -->
+    <section id="tie-screen" class="screen">
+      <div class="tie-header">
+        <span class="tie-badge">⚖️ EMPATE!</span>
+      </div>
+      <h2 id="tie-title">Decisão conjunta empatada</h2>
+      <p id="tie-text">Vocês dois votaram em opções diferentes. Escolham juntos:</p>
+      <div id="tie-options" class="tie-options"></div>
     </section>
 
     <section id="end-screen" class="screen">
@@ -123,4 +155,5 @@
 
   <script src="script.js"></script>
 </body>
+</html>
 </html>
