@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Batman: Criaturas da Noite — RPG</title>
+<title>Batman: Criaturas da Noite — RPG Interativo</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -200,8 +200,8 @@
     padding-left: 0.65rem;
   }
   p {
-    line-height: 1.68;
-    margin-bottom: 0.65rem;
+    line-height: 1.72;
+    margin-bottom: 0.7rem;
     font-size: 0.95rem;
     color: #d5d8ea;
   }
@@ -266,12 +266,13 @@
   .narrativa {
     background: rgba(255, 255, 255, 0.04);
     border-left: 3px solid #60a5fa;
-    padding: 0.65rem 0.9rem;
+    padding: 0.75rem 0.95rem;
     border-radius: 0 10px 10px 0;
     font-size: 0.93rem;
     color: #e2e6f5;
     margin-bottom: 0.85rem;
     font-style: italic;
+    line-height: 1.65;
   }
   .pergunta {
     font-size: 1.02rem;
@@ -344,7 +345,7 @@
   <header>
     <div class="bat-icon"></div>
     <h1>BATMAN</h1>
-    <div class="sub">Criaturas da Noite — RPG</div>
+    <div class="sub">Criaturas da Noite — RPG Interativo</div>
   </header>
 
   <div class="hud">
@@ -381,7 +382,7 @@
 
   <div id="telaInicio">
     <p>Gotham City. Você controla <b>Bruce Wayne</b> e <b>Selina Kyle</b> na trama de <b>Batman: Criaturas da Noite</b> (Marie Lu).</p>
-    <p>Agora as perguntas de <b>Batman/Livro</b> são <b>escolhas de história interativa</b>: você decide o que os personagens fazem diante de situações reais do livro. As perguntas de <b>Pontuação</b> testam os sinais que os Nightwalkers deixam nas cenas.</p>
+    <p>As perguntas de <b>Batman/Livro</b> são <b>decisões de história interativa</b>: você lê a cena do livro e escolhe a atitude mais fiel ao personagem. As perguntas de <b>Pontuação</b> decifram os sinais deixados pelos Nightwalkers.</p>
     <div class="inputs">
       <label>Jogador 1: <input id="inP1" value="Bruce"></label>
       <label>Jogador 2: <input id="inP2" value="Selina"></label>
@@ -418,54 +419,70 @@ var estado = {
 };
 
 var ROTEIRO = [
-  // ================= PRÓLOGO EXPANDIDO (6 CENAS) =================
+  // ============================================================
+  // PRÓLOGO — O CRIME NA MANSÃO DE SIR GRANT (4 CENAS)
+  // ============================================================
   {
     type: "cena",
-    titulo: "Prólogo (1/6) — A Mansão de Sir Grant",
-    texto: "Gotham City, 23h47. A mansão de sir Grant, um dos homens mais ricos da cidade, está silenciosa — exceto pelo som de uma respiração ofegante no salão principal.\n\nO corpo do milionário jaz no chão de mármore. O sangue escorre de um corte profundo no peito e forma um círculo quase perfeito ao redor dele, como uma poça de calda cristalizada. Sobre o corpo, os fios de um sistema de segurança arrombado ainda soltam faíscas.\n\nNa parede, pintado às pressas com tinta spray vermelha, brilha o emblema dos Nightwalkers: uma engrenagem quebrada com um morcego estilizado no centro."
+    titulo: "Prólogo (1/4) — O Crime na Mansão de Sir Grant",
+    texto: "Gotham City, 23h47. A mansão de sir Grant, um dos homens mais ricos da cidade, está silenciosa — exceto pelo som de uma respiração ofegante no salão principal.\n\nO corpo do milionário jaz no chão de mármore. O sangue escorre de um corte profundo no peito e forma um círculo quase perfeito ao redor dele, como uma poça de calda cristalizada. Sobre o corpo, os fios de um sistema de segurança arrombado ainda soltam faíscas.\n\nNa parede, pintado às pressas com tinta spray vermelha, brilha o emblema dos Nightwalkers: uma engrenagem quebrada com um morcego estilizado no centro. Tudo dera errado naquela noite, desde as complicações do sistema de segurança até a surpresa do homem ao dar de cara com eles."
   },
   {
     type: "cena",
-    titulo: "Prólogo (2/6) — O Visor Térmico",
-    texto: "Uma garota de cara de boneca — olhos grandes e escuros, cílios longíssimos, sobrancelhas retas — recolhe as ferramentas na mochila. As luvas baratas estão rasgadas: duas camadas não bastaram contra a faca.\n\nEla odeia se atrasar. O plano era sair antes das 23h30. Agora, as sirenes já rompem a noite.\n\nEla ergue o cachecol preto até o nariz, coloca o visor escuro e, num instante, a mansão se transforma numa grade de linhas verdes e sinais térmicos."
+    titulo: "Prólogo (2/4) — A Garota de Cara de Boneca",
+    texto: "Uma garota de cara de boneca — olhos grandes e escuros, cílios longíssimos, sobrancelhas retas — recolhe as ferramentas na mochila. As luvas baratas estão rasgadas: duas camadas não bastaram contra a faca.\n\nA mãe dela costumava dizer que, desde criança, ela tinha cara de boneca. Só viam o que importava nela quando já era tarde demais — até suas unhas ficarem manchadas de sangue.\n\nEla odeia se atrasar. O plano era sair antes das 23h30. Agora, as sirenes já rompem a noite."
   },
   {
     type: "cena",
-    titulo: "Prólogo (3/6) — O Comando de Voz",
-    texto: "Ela não corre para a porta da frente. Desce a escadaria em silêncio, vira numa curva no fim da descida e rumo ao porão — onde reprogramou o sistema para desativar os alarmes.\n\n— Abrir janela A — sussurra no bocal.\n\nA janela se destranca com um clique suave e obediente. A polícia estaria reunida nas portas frontais e traseiras; ninguém pensaria em conferir a lateral de uma casa tão imensa."
+    titulo: "Prólogo (3/4) — A Fuga pelo Porão",
+    texto: "Ela ergue o cachecol preto até o nariz, coloca o visor escuro e, num instante, a mansão se transforma numa grade de linhas verdes e sinais térmicos.\n\nEla não corre para a porta da frente. Desce a escadaria em silêncio, vira numa curva no fim da descida e rumo ao porão — onde reprogramou o sistema para desativar os alarmes.\n\n— Abrir janela A — sussurra no bocal.\n\nA janela se destranca com um clique suave e obediente. A polícia estaria reunida nas portas frontais e traseiras; ninguém pensaria em conferir a lateral de uma casa tão imensa."
   },
   {
     type: "cena",
-    titulo: "Prólogo (4/6) — Capturada no Gramado",
-    texto: "Ela se impulsiona para fora e pousa no gramado. Mas uma luz ofuscante a envolve.\n\n— Mãos ao alto! — gritam várias vozes ao mesmo tempo.\n\nA polícia a empurra contra o chão; terra e grama lhe arranham o rosto. Algemas frias se fecham em seus pulsos. Mesmo assim, por trás do cachecol, ela se permite um pequeno sorriso:\n\n— Vocês me pegaram... por enquanto."
-  },
-  {
-    type: "cena",
-    titulo: "Prólogo (5/6) — O Telhado de Gotham",
-    texto: "A poucos quarteirões dali, num telhado molhado pela garoa, {P1} e {P2} observam as luzes azuis e vermelhas pintarem a fachada da mansão.\n\n{P1} — Bruce Wayne, 18 anos, herdeiro do império Wayne — conhece aquela casa, aquele mundo de riqueza que os Nightwalkers juraram destruir.\n\n{P2} — Selina Kyle — ajusta o capuz e estuda cada detalhe: a janela do porão aberta, o spray vermelho na parede, o silêncio da rua."
-  },
-  {
-    type: "cena",
-    titulo: "Prólogo (6/6) — O Código dos Símbolos",
-    texto: "— Eles não estão matando por dinheiro — diz {P2}. — Estão mandando uma mensagem. Cada cena do crime traz um sinal de pontuação diferente.\n\n{P1} franze a testa: um ponto final aqui, uma vírgula ali, uma interrogação na parede... Como se cada assassinato fosse uma frase, e cada sinal fosse uma pista.\n\nA noite apenas começou. E Gotham vai precisar de vocês."
+    titulo: "Prólogo (4/4) — Capturada e os Dois Observadores",
+    texto: "Ela se impulsiona para fora e pousa no gramado. Mas uma luz ofuscante a envolve: — Mãos ao alto! Algemas frias se fecham em seus pulsos. Mesmo assim, por trás do cachecol, ela sorri: — Vocês me pegaram... por enquanto.\n\nA poucos quarteirões dali, num telhado molhado pela garoa, {P1} e {P2} observam as luzes azuis e vermelhas pintarem a fachada.\n\n{P1} — Bruce Wayne, 18 anos, herdeiro do império Wayne — conhece aquela casa, aquele mundo de riqueza que os Nightwalkers juraram destruir. {P2} — Selina Kyle — ajusta o capuz e percebe: cada cena do crime traz um sinal de pontuação diferente, como se os Nightwalkers estivessem deixando um código."
   },
 
-  // ================= RODADA 1 =================
-  // História interativa (Batman/Livro)
+  // ============================================================
+  // CAPÍTULO 1 — O ANIVERSÁRIO E O ASTON MARTIN
+  // ============================================================
+  {
+    type: "cena",
+    titulo: "Capítulo 1 (1/4) — O Aston Martin",
+    texto: "Se Bruce Wayne pudesse ser resumido em um carro, seria este: um novíssimo Aston Martin preto-carvão, impiedoso e luzidio, com uma faixa metálica adornando o teto e o capô. Um presente da WayneTech.\n\nEle testa o limite do veículo pelas ruas de Gotham ao entardecer, entregando-se ao ronco do motor. Na chamada de vídeo pelo painel, Alfred Pennyworth encara Bruce com reprovação: — Um pouco mais devagar nas curvas, patrão.\n\n— O Aston Martin não foi feito para curvas lentas, Alfred.\n\n— Também não foi feito para ser destroçado."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 1 (2/4) — O Aniversário de 18 Anos",
+    texto: "É o aniversário de 18 anos de Bruce. Todos os anos, em vez de comemorar o próprio aniversário, Martha Wayne promovia uma festa beneficente cuja arrecadação era encaminhada ao Fundo de Proteção Legal de Gotham — um grupo que oferecia defesa jurídica a quem não podia arcar com os custos.\n\nBruce seguiu a tradição da mãe, agora que a responsabilidade pela fortuna da família havia desabado em seus ombros.\n\nAlfred diz: — O senhor é mesmo filho de Martha, organizando esse evento. Ela ficaria orgulhosa.\n\nBruce fecha os olhos por um instante ao ouvir o nome da mãe."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 1 (3/4) — O Bellingham Hall",
+    texto: "No Bellingham Hall, um tapete vermelho atravessa a calçada e avança pela escadaria. Os paparazzi já disparam as câmeras.\n\nBruce cresceu sob os holofotes: 'BRUCE WAYNE, 8 ANOS, ÚNICA TESTEMUNHA DA MORTE DOS PAIS!', 'BRUCE WAYNE, AOS 18 ANOS, O JOVEM MAIS RICO DO MUNDO!'. Com o tempo, ele erigiu um escudo e negociou uma trégua não verbal com a imprensa: aparece impecável, deixa que o fotografem, e em troca fala sobre o empenho da WayneTech no reforço da segurança de Gotham — drones para a polícia, softwares de código aberto, tecnologia automotiva.\n\nDe repente, um grito. No céu, um símbolo vermelho brilha: os Nightwalkers estão aqui."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 1 (4/4) — A Cidade que Bruce Não Conhecia",
+    texto: "Ao voltar para casa, Bruce cruza a Torre Wayne e o Centro Financeiro Secco. Nota mendigos em meio às vielas, barracos debaixo da ponte de Gotham.\n\nEle não se lembrava de ver a cidade daquele jeito quando era mais jovem. Ao lado dos pais, conhecera somente o lado bom: carros luxuosos, hotéis de luxo, iates no porto. Nunca havia percebido as pichações, o lixo nas sarjetas e o povo encolhido nos becos.\n\nAquilo tudo havia mudado em uma fatídica noite."
+  },
+
+  // ============================================================
+  // HISTÓRIA INTERATIVA + PONTUAÇÃO (RODADA 1)
+  // ============================================================
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
-    narrativa: "No porão da mansão de sir Grant, a Nightwalker usou um comando de voz para abrir a janela e fugir antes que a polícia cercasse as portas principais.",
-    pergunta: "O que Bruce deve investigar primeiro para entender a rota de fuga dos Nightwalkers?",
+    narrativa: "A garota fugiu pelo porão usando um comando de voz ('Abrir janela A') e foi capturada no gramado. A polícia cercou as portas principais, mas não a lateral da mansão. Agora, Bruce e Selina observam do telhado.",
+    pergunta: "O que Bruce deve fazer primeiro para encontrar pistas dos Nightwalkers?",
     opcoes: [
-      "A janela do porão reprogramada e o comando de voz usado por ela",
-      "O carro da polícia estacionado na frente da mansão",
-      "A cozinha da mansão, onde ninguém passou",
-      "O jardim da frente, onde a polícia já revistou tudo"
+      "Investigar a janela do porão reprogramada e o símbolo vermelho na parede",
+      "Ir embora para casa e dormir",
+      "Entregar-se à polícia como suspeito",
+      "Esperar o caso esfriar nos jornais"
     ],
-    resposta: "A janela do porão reprogramada e o comando de voz usado por ela"
+    resposta: "Investigar a janela do porão reprogramada e o símbolo vermelho na parede"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -473,7 +490,6 @@ var ROTEIRO = [
     opcoes: [".", "?", "!", ","],
     resposta: "?"
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -482,33 +498,38 @@ var ROTEIRO = [
     resposta: "!"
   },
 
-  // ================= RODADA 2 =================
+  // ============================================================
+  // CAPÍTULO 2 — INVESTIGAÇÃO E GCPD
+  // ============================================================
   {
     type: "cena",
-    titulo: "Capítulo 1 — O Aston Martin",
-    texto: "É o aniversário de 18 anos de {P1}. Bruce Wayne testa o limite de seu Aston Martin preto-carvão pelas ruas de Gotham ao entardecer — um presente da WayneTech, equipado com os mais modernos dispositivos de segurança.\n\nNa chamada de vídeo pelo painel, Alfred Pennyworth reprova: — Um pouco mais devagar nas curvas, patrão.\n\n— O Aston Martin não foi feito para curvas lentas, Alfred — responde Bruce, sorrindo de leve."
+    titulo: "Capítulo 2 (1/3) — A Trégua com a Imprensa",
+    texto: "Ao longo dos anos, Bruce passara incontáveis noites enfiado no quarto, ouvindo obsessivamente a frequência de rádio da polícia e investigando casos arquivados por conta própria.\n\nDesmontara protótipos da WayneTech sob a luminária da escrivaninha, examinando microchips reluzentes e encaixes artificiais, estudando a tecnologia desenvolvida por sua empresa para aprimorar a segurança da cidade.\n\nSe alcançar esse objetivo significava estar no noticiário, então que fosse."
   },
   {
     type: "cena",
-    titulo: "Capítulo 1 — A Tradição de Martha Wayne",
-    texto: "Todos os anos, em vez de comemorar o próprio aniversário, Martha Wayne promovia uma festa beneficente cuja arrecadação ia para o Fundo de Proteção Legal de Gotham — um grupo que oferecia defesa jurídica a quem não podia arcar com os custos.\n\nBruce seguiu a tradição da mãe. Alfred ajusta o colarinho dele: — O senhor é mesmo filho de Martha, organizando esse evento. Ela ficaria orgulhosa.\n\nBruce fecha os olhos por um instante ao ouvir o nome da mãe."
+    titulo: "Capítulo 2 (2/3) — Os Nightwalkers e o Código",
+    texto: "Os Nightwalkers matam os ricos de Gotham e deixam mensagens nas paredes. Mas há algo estranho: cada cena traz um sinal de pontuação diferente.\n\n{P1} e {P2} percebem que não se trata de vandalismo aleatório — é um código. Cada assassinato é uma frase, e cada sinal é uma pista.\n\nTrês vítimas receberam cartas com frases incompletas antes de morrer: 'Gotham precisa de ___', 'Você vai morrer ___', 'Nós somos ___'."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 2 (3/3) — Hackeando o GCPD",
+    texto: "Bruce invade os registros do GCPD e cruza dados. Há três casos de assassinatos ligados aos Nightwalkers. Todas as vítimas eram ricas e receberam uma carta com uma frase incompleta.\n\nEle percebe que cada lacuna corresponde a um sinal de pontuação — e que os Nightwalkers estão, de alguma forma, testando Gotham."
   },
 
-  // Rodada 2 — História interativa
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
-    narrativa: "Bruce dirige o Aston Martin até o Bellingham Hall para exibi-lo na festa beneficente. Os paparazzi estão reunidos na calçada, e os microfones apontam para ele.",
-    pergunta: "Qual é a melhor atitude de Bruce ao chegar à festa?",
+    narrativa: "Bruce está no Bellingham Hall quando o símbolo dos Nightwalkers brilha no céu. A multidão entra em pânico, os seguranças correm, e os paparazzi disparam câmeras.",
+    pergunta: "Qual atitude combina com o Bruce Wayne do livro?",
     opcoes: [
-      "Sair do carro com um sorriso impecável, posar para a imprensa e usar o momento para divulgar a segurança da WayneTech",
-      "Ignorar os repórteres e entrar correndo pela porta dos fundos",
-      "Bater o carro na calçada para assustar os fotógrafos",
-      "Ficar dentro do carro até a festa acabar"
+      "Sair discretamente pela lateral, manter a fachada de milionário e investigar o símbolo pelos telhados",
+      "Gritar que é o Batman na frente de todos",
+      "Bater em um paparazzi para abrir caminho",
+      "Ficar parado esperando a polícia resolver"
     ],
-    resposta: "Sair do carro com um sorriso impecável, posar para a imprensa e usar o momento para divulgar a segurança da WayneTech"
+    resposta: "Sair discretamente pela lateral, manter a fachada de milionário e investigar o símbolo pelos telhados"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -516,7 +537,6 @@ var ROTEIRO = [
     opcoes: ["?", "!", ".", ","],
     resposta: "?"
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -525,33 +545,38 @@ var ROTEIRO = [
     resposta: ":"
   },
 
-  // ================= RODADA 3 =================
+  // ============================================================
+  // CAPÍTULO 3 — ARKHAM E MADELEINE WALLACE
+  // ============================================================
   {
     type: "cena",
-    titulo: "Capítulo 1 — O Bellingham Hall",
-    texto: "No Bellingham Hall, tapete vermelho, paparazzi e guarda-costas. Bruce cresceu sob os holofotes: 'BRUCE WAYNE, 8 ANOS, ÚNICA TESTEMUNHA DA MORTE DOS PAIS!'.\n\nCom o tempo, ele erigiu um escudo e negociou uma trégua não verbal com a imprensa: aparece impecável, deixa que o fotografem, e em troca fala sobre o empenho da WayneTech no reforço da segurança de Gotham — drones para a polícia, softwares de código aberto, tecnologia automotiva.\n\nDe repente, um grito. No céu, um símbolo vermelho brilha: os Nightwalkers estão aqui."
+    titulo: "Capítulo 3 (1/3) — A Prisão de Arkham",
+    texto: "A garota capturada no prólogo é levada para a prisão de Arkham. Ela tem nome: Madeleine Wallace. Jovem, inteligente, fria.\n\nEla se recusa a falar com a polícia. Só aceita conversar com uma pessoa: Bruce Wayne.\n\nOs guardas avisam que ela é perigosa, mas Bruce insiste. Algo naquela garota não bate — ela parece estar cumprindo ordens de alguém de dentro da própria WayneTech."
   },
   {
     type: "cena",
-    titulo: "Capítulo 2 — A Gangue Nightwalkers",
-    texto: "Os Nightwalkers matam os ricos de Gotham e deixam mensagens nas paredes. Mas há algo estranho: cada cena traz um sinal de pontuação diferente.\n\n{P1} e {P2} percebem que não se trata de vandalismo aleatório — é um código. Cada assassinato é uma frase, e cada sinal é uma pista.\n\nEm Gotham, metade da nova pintura da ponte está finalizada, barracos jazem debaixo dela. A cidade que Bruce conheceu na infância já não é a mesma."
+    titulo: "Capítulo 3 (2/3) — O Sorriso de Madeleine",
+    texto: "Bruce entra na cela de Madeleine. Ela o encara com um sorriso enigmático:\n\n— Bruce Wayne. Que honra.\n\nEla fala por enigmas e sinais de pontuação. Bruce percebe que ela sabe muito mais sobre os Nightwalkers do que revela — e que talvez não seja uma assassina comum, mas uma peça no plano de outra pessoa."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 3 (3/3) — A Revelação",
+    texto: "Depois de horas de conversa, Madeleine finalmente deixa escapar:\n\n— Ele tem acesso a tudo. Até à WayneTech.\n\nBruce sente um arrepio. O líder dos Nightwalkers está dentro de sua própria empresa. Ele precisa voltar à Batcaverna e cruzar os dados dos funcionários demitidos."
   },
 
-  // Rodada 3 — História interativa
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
-    narrativa: "Durante a festa no Bellingham Hall, um símbolo vermelho dos Nightwalkers aparece no céu e a multidão entra em pânico. Bruce precisa agir sem revelar que é o Batman.",
-    pergunta: "O que Bruce faz?",
+    narrativa: "Bruce está diante da cela de Madeleine Wallace em Arkham. Ela o encara com um sorriso enigmático e diz: 'Bruce Wayne. Que honra.'",
+    pergunta: "Como Bruce deve conduzir a conversa?",
     opcoes: [
-      "Sai discretamente pela lateral do salão e segue para os telhados para investigar o símbolo",
-      "Grita para todos que é o Batman e sai correndo",
-      "Fica parado no meio do salão esperando a polícia",
-      "Chama os seguranças e manda todos para casa"
+      "Fazer perguntas diretas sobre os Nightwalkers e observar cada reação dela",
+      "Ameaçá-la e exigir respostas na hora",
+      "Sair da cela sem dizer nada",
+      "Contar que é o Batman e pedir que ela seja sua parceira"
     ],
-    resposta: "Sai discretamente pela lateral do salão e segue para os telhados para investigar o símbolo"
+    resposta: "Fazer perguntas diretas sobre os Nightwalkers e observar cada reação dela"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -559,7 +584,6 @@ var ROTEIRO = [
     opcoes: [",", ".", "!", ";"],
     resposta: ","
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -568,33 +592,38 @@ var ROTEIRO = [
     resposta: "!"
   },
 
-  // ================= RODADA 4 =================
+  // ============================================================
+  // CAPÍTULO 4 — BATCAVERNA E LUCIUS FOX
+  // ============================================================
   {
     type: "cena",
-    titulo: "Capítulo 2 — Hackeando o GCPD",
-    texto: "Durante anos, Bruce passou incontáveis noites enfiado no quarto, ouvindo a frequência de rádio da polícia e investigando casos arquivados por conta própria. Desmontara protótipos da WayneTech sob a luminária da escrivaninha, estudando microchips e encaixes.\n\nAgora, ele invade os registros do GCPD e cruza dados: três vítimas dos Nightwalkers tinham algo em comum — todas receberam cartas com frases incompletas antes de morrer."
+    titulo: "Capítulo 4 (1/3) — A Batcaverna",
+    texto: "A Batcaverna é um labirinto de luzes azuis e telas. {P1} se senta na cadeira central. O supercomputador analisa os símbolos das cenas do crime.\n\n— Bruce, os símbolos são códigos de pontuação — diz o sistema. — Os Nightwalkers estão deixando mensagens para você.\n\n{P2} observa tudo, impressionada: — Você realmente é o Batman."
   },
   {
     type: "cena",
-    titulo: "Capítulo 3 — A Garota de Cara de Boneca",
-    texto: "A garota capturada no prólogo é levada para a prisão de Arkham. Ela tem nome: Madeleine Wallace. Jovem, inteligente, fria.\n\nEla se recusa a falar com a polícia. Só aceita conversar com uma pessoa: Bruce Wayne.\n\nOs guardas avisam: ela é perigosa, mas Bruce insiste. Algo naquela garota não bate — ela parece estar cumprindo ordens de alguém de dentro da própria WayneTech."
+    titulo: "Capítulo 4 (2/3) — Lucius Fox",
+    texto: "Bruce chama Lucius Fox de madrugada:\n\n— Preciso de acesso aos arquivos da WayneTech.\n\nLucius suspira: — Você sabe que isso é ilegal, certo?\n\n— Eu sei.\n\n— Então vou fingir que não ouvi.\n\nOs arquivos mostram que todos os Nightwalkers foram demitidos da WayneTech. Alguém os recrutou por dentro — alguém com acesso à empresa."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 4 (3/3) — Alfred Pennyworth",
+    texto: "Alfred é o guardião de Bruce. Mais do que um mordomo, é a personificação da razão de Bruce. Às vezes Bruce vê nele uma semelhança extraordinária com um lobo, com seu olhar atencioso e azul-cinzento.\n\n— Patrão, o senhor precisa dormir — diz Alfred, preparando chá na Mansão Wayne.\n\n— Não posso, Alfred. As Nightwalkers vão atacar de novo.\n\nAlfred suspira: — Então pelo menos prometa que vai ficar quieto num canto hoje à noite."
   },
 
-  // Rodada 4 — História interativa
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
-    narrativa: "Bruce entra na cela de Madeleine Wallace em Arkham. Ela o encara com um sorriso enigmático e diz: 'Bruce Wayne. Que honra.'",
-    pergunta: "Como Bruce deve conduzir a conversa?",
+    narrativa: "Na Batcaverna, os monitores mostram os símbolos deixados pelos Nightwalkers: ponto final, vírgula, interrogação, ponto e vírgula. Bruce precisa decifrar o código.",
+    pergunta: "Qual é a melhor estratégia para decifrar o código?",
     opcoes: [
-      "Fazer perguntas diretas sobre os Nightwalkers e observar as reações dela",
-      "Ameaçá-la e exigir respostas na hora",
-      "Sair da cela sem dizer nada",
-      "Contar que é o Batman e pedir ajuda"
+      "Comparar cada sinal de pontuação com a frase incompleta deixada na carta da vítima",
+      "Apagar todos os símbolos e começar do zero",
+      "Ignorar os símbolos e prender o primeiro suspeito",
+      "Pedir ajuda aos próprios Nightwalkers"
     ],
-    resposta: "Fazer perguntas diretas sobre os Nightwalkers e observar as reações dela"
+    resposta: "Comparar cada sinal de pontuação com a frase incompleta deixada na carta da vítima"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -602,7 +631,6 @@ var ROTEIRO = [
     opcoes: [":", ",", ";", "."],
     resposta: ":"
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -611,62 +639,25 @@ var ROTEIRO = [
     resposta: ";"
   },
 
-  // ================= RODADA 5 =================
+  // ============================================================
+  // CAPÍTULO 5 — A VERDADE E A PATRULHA
+  // ============================================================
   {
     type: "cena",
-    titulo: "Capítulo 4 — Arkham",
-    texto: "Bruce fala com Madeleine por horas. Ela responde por enigmas, cita sinais de pontuação, ri de suas perguntas.\n\n— Ele tem acesso a tudo — ela diz, por fim. — Até à WayneTech.\n\nBruce sente um arrepio. O líder dos Nightwalkers está dentro de sua própria empresa. Ele precisa voltar à Batcaverna e cruzar os dados dos funcionários demitidos."
+    titulo: "Capítulo 5 (1/3) — A Verdade sobre Madeleine",
+    texto: "Bruce descobre que Madeleine não é uma assassina comum: ela foi recrutada por alguém de dentro da WayneTech e está sendo usada como peão.\n\nEla revela: — Ele tem acesso a tudo. Até à WayneTech.\n\nBruce entende: o líder dos Nightwalkers está dentro de sua própria empresa — e talvez a própria Madeleine seja uma vítima."
   },
   {
     type: "cena",
-    titulo: "Capítulo 5 — Batcaverna",
-    texto: "A Batcaverna é um labirinto de luzes azuis e telas. {P1} se senta na cadeira central. O supercomputador analisa os símbolos das cenas do crime.\n\n— Bruce, os símbolos são códigos de pontuação — diz o sistema. — Os Nightwalkers estão deixando mensagens para você.\n\n{P2} observa tudo, impressionada: — Você realmente é o Batman."
+    titulo: "Capítulo 5 (2/3) — O Traje e a Capa",
+    texto: "{P1} veste o traje. A capa se abre como asas. Gotham está escura e úmida.\n\nNos telhados, uma luz vermelha pisca: o símbolo dos Nightwalkers. É um convite. Ou uma armadilha.\n\n{P2} aparece ao lado: — Vamos juntos?\n\nEles seguem o símbolo até uma fábrica abandonada, onde dezenas de Nightwalkers estão reunidos."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 5 (3/3) — A Armadilha",
+    texto: "Na fábrica abandonada, dezenas de Nightwalkers cercam Bruce e Selina. No centro, uma figura mascarada.\n\n— Bruce Wayne. Que honra — diz a voz familiar. — Você não devia ter vindo sozinho.\n\nA figura tira a máscara: é alguém que Bruce conhece da WayneTech."
   },
 
-  // Rodada 5 — História interativa
-  {
-    type: "quiz",
-    tipo: "🦇 História Interativa — Batman/Livro",
-    narrativa: "Na Batcaverna, os monitores mostram os símbolos deixados pelos Nightwalkers nas cenas do crime: um ponto final, uma vírgula, uma interrogação, um ponto e vírgula.",
-    pergunta: "Qual é a melhor estratégia para decifrar o código?",
-    opcoes: [
-      "Comparar cada sinal de pontuação com a frase incompleta deixada na carta da vítima",
-      "Apagar todos os símbolos e começar do zero",
-      "Ignorar os símbolos e prender o primeiro suspeito",
-      "Pedir ajuda aos Nightwalkers"
-    ],
-    resposta: "Comparar cada sinal de pontuação com a frase incompleta deixada na carta da vítima"
-  },
-  // Pontuação 1
-  {
-    type: "quiz",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'",
-    opcoes: [":", ";", ",", "?"],
-    resposta: ":"
-  },
-  // Pontuação 2
-  {
-    type: "quiz",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'",
-    opcoes: [",", ".", "!", ":"],
-    resposta: ","
-  },
-
-  // ================= RODADA 6 =================
-  {
-    type: "cena",
-    titulo: "Capítulo 6 — Lucius Fox",
-    texto: "Bruce chama Lucius Fox de madrugada: — Preciso de acesso aos arquivos da WayneTech.\n\nLucius suspira: — Você sabe que isso é ilegal, certo?\n\n— Eu sei.\n\n— Então vou fingir que não ouvi.\n\nOs arquivos mostram que todos os Nightwalkers foram demitidos da WayneTech. Alguém os recrutou por dentro — alguém com acesso à empresa."
-  },
-  {
-    type: "cena",
-    titulo: "Capítulo 7 — Alfred Pennyworth",
-    texto: "Alfred é o guardião de Bruce. Mais do que um mordomo, é a personificação da razão de Bruce.\n\n— Patrão, o senhor precisa dormir — diz Alfred, preparando chá na Mansão Wayne.\n\n— Não posso, Alfred. As Nightwalkers vão atacar de novo.\n\nAlfred suspira: — Então pelo menos prometa que vai ficar quieto num canto hoje à noite."
-  },
-
-  // Rodada 6 — História interativa
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
@@ -680,79 +671,40 @@ var ROTEIRO = [
     ],
     resposta: "Usar os arquivos em segredo para investigar os funcionários demitidos sem expor a WayneTech"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal separa orações coordenadas?",
-    opcoes: [";", ",", ":", "!"],
-    resposta: ";"
+    pergunta: "Qual sinal completa 'O resultado foi ___ 10 pontos'",
+    opcoes: [":", ";", ",", "?"],
+    resposta: ":"
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
-    pergunta: "Em 'Que horas são ___', qual sinal usar?",
-    opcoes: ["?", "!", ".", ";"],
-    resposta: "?"
+    pergunta: "Qual sinal completa 'Fiquei em silêncio ___ pensando'",
+    opcoes: [",", ".", "!", ":"],
+    resposta: ","
   },
 
-  // ================= RODADA 7 =================
+  // ============================================================
+  // CAPÍTULO 6 — BATALHA FINAL E EPÍLOGO
+  // ============================================================
   {
     type: "cena",
-    titulo: "Capítulo 8 — A Verdade sobre Madeleine",
-    texto: "Bruce descobre que Madeleine não é uma assassina comum: ela foi recrutada por alguém de dentro da WayneTech e está sendo usada como peão.\n\nEla revela: — Ele tem acesso a tudo. Até à WayneTech.\n\nBruce entende: o líder dos Nightwalkers está dentro de sua própria empresa — e talvez a própria Madeleine seja uma vítima."
-  },
-  {
-    type: "cena",
-    titulo: "Capítulo 9 — Patrulha Noturna",
-    texto: "{P1} veste o traje. A capa se abre como asas. Nos telhados de Gotham, uma luz vermelha pisca: o símbolo dos Nightwalkers.\n\n{P2} aparece ao lado: — Vamos juntos?\n\nEles seguem o símbolo até uma fábrica abandonada, onde dezenas de Nightwalkers estão reunidos."
-  },
-
-  // Rodada 7 — História interativa
-  {
-    type: "quiz",
-    tipo: "🦇 História Interativa — Batman/Livro",
-    narrativa: "Madeleine revelou que o líder dos Nightwalkers tem acesso a tudo, até à WayneTech. Bruce está na Batcaverna com Selina.",
-    pergunta: "Qual é o próximo passo de Bruce?",
-    opcoes: [
-      "Cruzar a lista de funcionários demitidos da WayneTech com as datas dos crimes",
-      "Prender Madeleine Wallace à força",
-      "Assistir TV e esperar o próximo ataque",
-      "Pedir demissão da WayneTech"
-    ],
-    resposta: "Cruzar a lista de funcionários demitidos da WayneTech com as datas dos crimes"
-  },
-  // Pontuação 1
-  {
-    type: "quiz",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Terminei a lição ___'",
-    opcoes: [".", "?", "!", ","],
-    resposta: "."
-  },
-  // Pontuação 2
-  {
-    type: "quiz",
-    tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal indica fala de personagem em diálogo?",
-    opcoes: ["Travessão", "Vírgula", "Ponto e vírgula", "Aspas"],
-    resposta: "Travessão"
-  },
-
-  // ================= RODADA 8 =================
-  {
-    type: "cena",
-    titulo: "Capítulo 10 — A Armadilha",
-    texto: "Na fábrica abandonada, dezenas de Nightwalkers cercam Bruce e Selina. O líder tira a máscara: é alguém que Bruce conhece da WayneTech.\n\n— Bruce Wayne. Que honra. Você não devia ter vindo sozinho."
+    titulo: "Capítulo 6 (1/3) — A Batalha Final",
+    texto: "{P1} luta como um demônio. Um a um, os Nightwalkers caem. O líder foge pela porta dos fundos.\n\n{P1} o persegue até o telhado.\n\n— Você não pode vencer, Wayne. Gotham é nossa.\n\n— Gotham é de todos — {P1} responde. E salta."
   },
   {
     type: "cena",
-    titulo: "Capítulo 11 — Batalha Final",
-    texto: "{P1} luta como um demônio. Um a um, os Nightwalkers caem. O líder foge pela porta dos fundos.\n\n{P1} o persegue até o telhado. — Você não pode vencer, Wayne. Gotham é nossa.\n\n— Gotham é de todos — {P1} responde. E salta."
+    titulo: "Capítulo 6 (2/3) — Gotham Respira",
+    texto: "A polícia leva os Nightwalkers. Alfred serve chá na Mansão Wayne.\n\n— O senhor fez um bom trabalho esta noite, patrão.\n\n{P1} olha para o símbolo do morcego refletido no vitral. {P2} sorri:\n\n— Até a próxima, Bruce.\n\nGotham está a salvo... por enquanto."
+  },
+  {
+    type: "cena",
+    titulo: "Capítulo 6 (3/3) — O Legado Wayne",
+    texto: "Bruce reflete sobre o Fundo de Proteção Legal de Gotham, criado por sua mãe, e sobre os avanços de segurança da WayneTech para a cidade.\n\nSelina lembra que os símbolos de pontuação nas cenas do crime foram a chave para decifrar as mensagens dos Nightwalkers: ponto, vírgula, interrogação, exclamação, dois-pontos e ponto e vírgula.\n\nEles salvaram Gotham, mas sabem que outros desafios virão."
   },
 
-  // Rodada 8 — História interativa
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
@@ -766,36 +718,24 @@ var ROTEIRO = [
     ],
     resposta: "Confrontá-lo diretamente, usando a conversa para ganhar tempo e descobrir seus planos"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Você não devia ter vindo ___'",
-    opcoes: ["!", "?", ",", "."],
-    resposta: "!"
+    pergunta: "Qual sinal separa orações coordenadas?",
+    opcoes: [";", ",", ":", "!"],
+    resposta: ";"
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Gotham é nossa ___'",
-    opcoes: [".", "?", "!", ","],
-    resposta: "."
+    pergunta: "Em 'Que horas são ___', qual sinal usar?",
+    opcoes: ["?", "!", ".", ";"],
+    resposta: "?"
   },
 
-  // ================= RODADA 9 =================
-  {
-    type: "cena",
-    titulo: "Epílogo — Gotham Respira",
-    texto: "A polícia leva os Nightwalkers. Alfred serve chá na Mansão Wayne.\n\n— O senhor fez um bom trabalho esta noite, patrão.\n\n{P1} olha para o símbolo do morcego refletido no vitral. {P2} sorri:\n\n— Até a próxima, Bruce.\n\nGotham está a salvo... por enquanto."
-  },
-  {
-    type: "cena",
-    titulo: "Epílogo — O Legado Wayne",
-    texto: "Bruce reflete sobre o Fundo de Proteção Legal de Gotham, criado por sua mãe, e sobre os avanços de segurança da WayneTech para a cidade.\n\nSelina lembra que os símbolos de pontuação nas cenas do crime foram a chave para decifrar as mensagens dos Nightwalkers: ponto, vírgula, interrogação, exclamação, dois-pontos e ponto e vírgula.\n\nEles salvaram Gotham, mas sabem que outros desafios virão."
-  },
-
-  // Rodada 9 — História interativa
+  // ============================================================
+  // EPÍLOGO FINAL + QUIZ FINAL
+  // ============================================================
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
@@ -809,36 +749,21 @@ var ROTEIRO = [
     ],
     resposta: "'Ainda há muito a fazer, Alfred.' — reconhecendo que Gotham precisará dele novamente"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal completa 'Não sei ___ talvez eu vá'",
-    opcoes: [",", ";", ":", "!"],
-    resposta: ","
+    pergunta: "Qual sinal completa 'Terminei a lição ___'",
+    opcoes: [".", "?", "!", ","],
+    resposta: "."
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
-    pergunta: "Qual sinal fecha uma pergunta retórica?",
-    opcoes: ["?", "!", ".", ";"],
-    resposta: "?"
+    pergunta: "Qual sinal indica fala de personagem em diálogo?",
+    opcoes: ["Travessão", "Vírgula", "Ponto e vírgula", "Aspas"],
+    resposta: "Travessão"
   },
 
-  // ================= RODADA 10 =================
-  {
-    type: "cena",
-    titulo: "Cena Bônus — O Código dos Símbolos",
-    texto: "Na Batcaverna, os monitores exibem os símbolos encontrados: ponto final, vírgula, interrogação, exclamação, dois-pontos, ponto e vírgula, reticências, travessão e aspas.\n\nCada sinal representa uma pausa, uma emoção, uma pergunta ou uma explicação. Juntos, formam a linguagem secreta dos Nightwalkers."
-  },
-  {
-    type: "cena",
-    titulo: "Cena Bônus — Rumo ao Futuro",
-    texto: "Bruce e Selina decidem continuar investigando. A Mansão Wayne e a Batcaverna permanecem em silêncio.\n\nAlfred observa: — O senhor está pronto para o próximo desafio, patrão.\n\nO símbolo do morcego brilha no céu de Gotham. Fim da primeira temporada."
-  },
-
-  // Rodada 10 — História interativa
   {
     type: "quiz",
     tipo: "🦇 História Interativa — Batman/Livro",
@@ -852,7 +777,6 @@ var ROTEIRO = [
     ],
     resposta: "Continuar investigando, pois Gotham sempre precisará do Batman"
   },
-  // Pontuação 1
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -860,7 +784,6 @@ var ROTEIRO = [
     opcoes: ["Ponto final", "Vírgula", "Interrogação", "Exclamação"],
     resposta: "Ponto final"
   },
-  // Pontuação 2
   {
     type: "quiz",
     tipo: "✍️ Pontuação",
@@ -904,7 +827,7 @@ function avancar() {
   renderizar();
 }
 
-// Alterna quem responde a cada pergunta e garante que ambos respondam Batman e Pontuação
+// Alterna quem responde a cada pergunta, garantindo que Bruce e Selina respondam tanto História/Batman quanto Pontuação
 function descobrirJogador(passo) {
   var quizzesAntes = 0;
   for (var i = 0; i < passo - 1; i++) {
@@ -913,8 +836,6 @@ function descobrirJogador(passo) {
   var posRodada = quizzesAntes % 3;
   var numRodada = Math.floor(quizzesAntes / 3);
 
-  // Rodada par (0, 2, 4...): Batman = P1; Pont1 = P2; Pont2 = P1
-  // Rodada ímpar (1, 3, 5...): Batman = P2; Pont1 = P1; Pont2 = P2
   if (numRodada % 2 === 0) {
     return posRodada === 0 ? "p1" : (posRodada === 1 ? "p2" : "p1");
   } else {
@@ -1011,7 +932,7 @@ function responder(botao, escolhido, item, quem) {
   }
 
   var fb = $("feedbackAtual");
-  var ehBatman = (item.tipo.indexOf("Batman") !== -1);
+  var ehBatman = (item.tipo.indexOf("História") !== -1);
 
   if (escolhido === item.resposta) {
     estado.score += 15;
